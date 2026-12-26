@@ -1,0 +1,936 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#120833"><title>Mafia War</title>
+
+<meta name="claude:search" content="Mafia War is a pass-and-play party card game for 4 to 22 players with bots. 22 cartoon characters, secret night powers, extra powers, house rules, daily quests and a shop. Purple night-city look with gold buttons. Similar to Werewolf or Town of Salem.">
+
+<style>@font-face{font-family:'Fredoka';src:url(fonts/fredoka-latin-wght-normal.woff2) format('woff2');font-weight:300 700}@font-face{font-family:'Nunito';src:url(fonts/nunito-latin-wght-normal.woff2) format('woff2');font-weight:200 1000}:root{--bg1:#120833;--bg2:#27126b;--panel:#2c1773;--panel2:#3d2294;--line:#6d4fe0;--gold:#ffd23f;--gold2:#ff9a1f;--green:#3ddc4a;--green2:#1fa532;--red:#ff4d5e;--red2:#c2182b;--text:#fff;--mute:#c4b3ff;--ink:#3a1c00;--mafia:#e0334a;--city:#3f8cff;--special:#a45cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;margin:0}
+body{background:var(--bg1);color:var(--text);font-family:'Nunito',system-ui,sans-serif;font-weight:700;overflow:hidden}
+h1,h2,h3,.fd{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:700;margin:0}
+#bg{position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,#0e0630 0%,#2a1275 55%,#5a2ba8 100%);transition:background 1.2s}
+body[data-phase=day] #bg{background:linear-gradient(180deg,#3d2b8c 0%,#c4569a 55%,#ffb36b 100%)}
+#bg .stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 80px,#fff,transparent),radial-gradient(2px 2px at 160px 20px,#ffe9a8,transparent),radial-gradient(1.5px 1.5px at 230px 120px,#fff,transparent),radial-gradient(2px 2px at 300px 60px,#fff,transparent);background-size:340px 170px;animation:tw 4s infinite alternate;transition:opacity 1s}
+body[data-phase=day] #bg .stars{opacity:.15}
+@keyframes tw{from{opacity:.4}to{opacity:1}}
+#bg .moon{position:absolute;top:8%;left:50%;width:44vmin;height:44vmin;max-width:300px;max-height:300px;margin-left:-22vmin;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff,#e6dcff 55%,#b9a6ff);box-shadow:0 0 90px 30px rgba(190,160,255,.35);transition:all 1.4s}
+body[data-phase=day] #bg .moon{background:radial-gradient(circle at 40% 40%,#fff6c4,#ffd04a 60%,#ff9a1f);box-shadow:0 0 110px 40px rgba(255,190,70,.5);top:14%}
+#bg svg{position:absolute;left:0;bottom:0;width:100%;height:46%}
+#bg svg .b{fill:#1a0c4d;transition:fill 1.2s}body[data-phase=day] #bg svg .b{fill:#4a1f6e}
+#bg svg .w{fill:#ffcf4d;animation:tw 3s infinite alternate}
+#app{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow-y:auto;overflow-x:hidden}
+.scr{width:100%;max-width:520px;margin:0 auto;flex:1;display:flex;flex-direction:column;gap:12px;animation:scrin .35s ease-out}
+@keyframes scrin{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:3px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 6px 0 #170a46,inset 0 0 22px rgba(160,130,255,.18)}
+.ttl{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-size:20px;text-align:center;background:#2a1578;border:3px solid var(--line);border-radius:16px;padding:6px 16px;margin:-26px auto 10px;width:max-content;max-width:90%}
+.btn{flex-direction:column;font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:700;font-size:20px;border:0;border-radius:18px;padding:13px 22px;color:var(--ink);cursor:pointer;background:linear-gradient(180deg,#ffe36b,#ffb320);box-shadow:0 5px 0 #b96a00,0 10px 18px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s,filter .2s;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b96a00}
+.btn.green{background:linear-gradient(180deg,#6cf06f,#22b836);color:#fff;box-shadow:0 5px 0 #12701f,0 10px 18px rgba(0,0,0,.35);text-shadow:0 2px 0 #12701f}
+.btn.green:active{box-shadow:0 1px 0 #12701f}
+.btn.red{background:linear-gradient(180deg,#ff7584,#d11f35);color:#fff;box-shadow:0 5px 0 #7d0f1e;text-shadow:0 2px 0 #7d0f1e}
+.btn.ghost{background:linear-gradient(180deg,#5736c4,#3b2294);color:#fff;box-shadow:0 5px 0 #1c0d55}
+.btn.sm{font-size:15px;padding:8px 14px;border-radius:14px}
+.btn.big{font-size:26px;padding:16px 26px;width:100%}
+.btn[disabled]{filter:grayscale(.8) brightness(.7);pointer-events:none}
+.pulse{animation:pulse 1.4s infinite}@keyframes pulse{50%{transform:scale(1.04)}}
+.row{display:flex;gap:10px;align-items:center}.col{display:flex;flex-direction:column;gap:10px}.sp{flex:1}.c{text-align:center}.mute{color:var(--mute)}.sm{font-size:14px}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.prof{display:flex;align-items:center;gap:10px;background:rgba(20,8,60,.75);border:3px solid var(--line);border-radius:18px;padding:5px 12px 5px 5px}
+.prof img{width:46px;height:46px;border-radius:12px;border:2px solid #fff;object-fit:cover}
+.xp{height:9px;border-radius:6px;background:#160a44;width:90px;overflow:hidden}.xp i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff9a1f)}
+.dots{width:50px;height:50px;border-radius:50%;border:3px solid var(--line);background:#3b1f94;color:#fff;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 0 #170a46}
+.logo{width:min(80vw,340px);margin:0 auto;display:block;-webkit-mask-image:radial-gradient(closest-side,#000 76%,transparent 100%);mask-image:radial-gradient(closest-side,#000 76%,transparent 100%);animation:float 4s ease-in-out infinite;filter:drop-shadow(0 10px 20px rgba(0,0,0,.4))}
+@keyframes float{50%{transform:translateY(-8px)}}
+.menuBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tile{position:relative;aspect-ratio:1;border-radius:14px;border:3px solid #5a3fc4;background:#1e0e55 center/cover no-repeat;overflow:hidden;cursor:pointer;transition:transform .12s,border-color .2s;padding:0}
+.tile:active{transform:scale(.93)}.tile.sel{border-color:var(--gold);box-shadow:0 0 14px rgba(255,210,63,.7)}
+.tile.sel::after{content:'\2713';position:absolute;top:-1px;right:-1px;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:14px;display:grid;place-items:center;border:2px solid #fff}
+.tile.off{filter:grayscale(1) brightness(.5)}
+.tile .nm{position:absolute;left:0;right:0;bottom:0;background:rgba(10,4,40,.8);font-size:10px;text-align:center;padding:2px 1px;line-height:1.1;font-family:'Fredoka','Nunito',system-ui,sans-serif}
+.tm-mafia{border-color:var(--mafia)}.tm-city{border-color:var(--city)}.tm-special{border-color:var(--special)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg .opt{flex:1;min-width:52px;padding:10px 6px;text-align:center;border-radius:14px;background:#331a85;border:3px solid #5a3fc4;font-family:'Fredoka','Nunito',system-ui,sans-serif;font-size:18px;cursor:pointer;position:relative}
+.seg .opt.on{border-color:var(--gold);background:#4b2a10;box-shadow:0 0 12px rgba(255,210,63,.6);color:var(--gold)}
+.stp{display:flex;align-items:center;gap:12px;justify-content:center}.stp b{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-size:34px;min-width:50px;text-align:center}
+.stp button{width:46px;height:46px;border-radius:14px;border:3px solid var(--line);background:#3b1f94;color:#fff;font-size:26px;font-family:'Fredoka','Nunito',system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 0 #170a46}
+input.in{width:100%;font:inherit;font-weight:800;font-size:17px;padding:10px 12px;border-radius:12px;border:3px solid #5a3fc4;background:#1b0d4d;color:#fff;outline:none}
+input.in:focus{border-color:var(--gold)}
+.sw{width:58px;height:32px;border-radius:20px;background:#251063;border:3px solid #5a3fc4;position:relative;cursor:pointer;flex:none}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#aaa;transition:.2s}
+.sw.on{background:#1fa532;border-color:#6cf06f}.sw.on::after{left:28px;background:#fff}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.big-title{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-size:30px;text-align:center;text-shadow:0 3px 0 #170a46}
+.pn{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-size:46px;text-align:center;color:var(--gold);text-shadow:0 4px 0 #7a3d00,0 0 24px rgba(255,200,60,.6);line-height:1.1;word-break:break-word}
+.avbig{width:130px;height:130px;border-radius:26px;border:4px solid var(--gold);object-fit:cover;margin:0 auto;display:block;box-shadow:0 0 30px rgba(255,210,63,.5);animation:float 3s ease-in-out infinite}
+.hand{font-size:70px;text-align:center;animation:wave 1.2s infinite}@keyframes wave{50%{transform:rotate(14deg) translateY(-6px)}}
+.cardwrap{perspective:1200px;width:min(70vw,290px);margin:0 auto}
+.card3d{position:relative;width:100%;aspect-ratio:360/450;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.card3d>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;overflow:hidden}
+.card3d .back{background:radial-gradient(circle at 50% 40%,#5a30d8,#1d0b57);border:4px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:0 0 30px rgba(255,210,63,.45)}
+.card3d .back img{width:70%;border-radius:50%}
+.card3d .front{transform:rotateY(180deg);box-shadow:0 0 40px rgba(255,210,63,.55)}
+.card3d .front img{width:100%;height:100%;object-fit:fill;display:block}
+.tag{display:inline-block;padding:3px 12px;border-radius:12px;font-family:'Fredoka','Nunito',system-ui,sans-serif;font-size:15px;color:#fff}
+.tag.mafia{background:var(--mafia)}.tag.city{background:var(--city)}.tag.special{background:var(--special)}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pc{position:relative;aspect-ratio:1;border-radius:16px;border:3px solid #5a3fc4;background:#1e0e55;overflow:hidden;cursor:pointer;padding:0;color:#fff;font-family:'Fredoka','Nunito',system-ui,sans-serif}
+.pc img{width:100%;height:100%;object-fit:cover;display:block}.pc .nm{position:absolute;left:0;right:0;bottom:0;background:rgba(10,4,40,.85);font-size:11px;padding:2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc.sel{border-color:var(--gold);box-shadow:0 0 14px rgba(255,210,63,.8);transform:scale(1.04)}
+.pc.sel::after{content:attr(data-n);position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:13px;display:grid;place-items:center}
+.pc.dead{filter:grayscale(1) brightness(.5);pointer-events:none}
+.pc.bot img{padding:14px;background:#2d1a7a}
+.ring{width:190px;height:190px;margin:0 auto;position:relative}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:'Fredoka','Nunito',system-ui,sans-serif;font-size:46px}
+.bar{height:26px;border-radius:10px;background:#1b0d4d;overflow:hidden;border:2px solid #5a3fc4}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9a1f,#ff4d5e);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.banner{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-size:30px;text-align:center;padding:16px;border-radius:20px;background:linear-gradient(180deg,#ffe36b,#ffb320);color:var(--ink);box-shadow:0 6px 0 #b96a00;animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.news{background:rgba(10,4,40,.7);border:2px dashed var(--line);border-radius:14px;padding:10px 12px;margin-top:6px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(8,3,30,.78);display:flex;align-items:center;justify-content:center;padding:18px;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:460px;max-height:88vh;overflow-y:auto;animation:pop .3s}
+.dd{position:fixed;z-index:60;top:calc(max(12px,env(safe-area-inset-top)) + 56px);right:max(14px,env(safe-area-inset-right));width:230px;background:#2a1578;border:3px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pop .22s;transform-origin:top right}
+.dd button{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.1);color:#fff;font:inherit;font-family:'Fredoka','Nunito',system-ui,sans-serif;font-size:18px;padding:11px 10px;cursor:pointer;text-align:left}
+.dd button:last-child{border:0}.dd button:active{background:#4a2aa8}.dd em{font-style:normal;color:var(--green);margin-left:auto}
+.lg{display:flex;gap:10px;align-items:center;margin:6px 0}.lg img{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none;border:2px solid #5a3fc4}
+.fall{position:fixed;top:-20px;width:10px;height:14px;z-index:70;pointer-events:none;animation:fallc linear forwards}
+@keyframes fallc{to{transform:translateY(110vh) rotate(720deg)}}
+.flash{position:fixed;inset:0;z-index:65;pointer-events:none;animation:fl .8s forwards}@keyframes fl{0%{opacity:.9}100%{opacity:0}}
+.shake{animation:shk .5s}@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.sweep{position:fixed;inset:0;z-index:80;pointer-events:none;background:radial-gradient(circle at 50% 50%,#0b0524,#0b0524);animation:sw 1.4s forwards;display:grid;place-items:center;font-size:90px}
+@keyframes sw{0%{clip-path:circle(0% at 50% 50%)}35%{clip-path:circle(150% at 50% 50%);opacity:1}65%{opacity:1}100%{clip-path:circle(150% at 50% 50%);opacity:0}}
+@media (max-height:700px){.logo{width:min(60vw,240px)}.cardwrap{width:min(56vw,230px)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+.pa{width:100%;height:100%;display:grid;place-items:center;font-family:'Fredoka','Nunito',system-ui,sans-serif;font-size:34px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.pa.s{width:44px;height:44px;border-radius:12px;font-size:22px;flex:none}
+.dl{display:flex;gap:10px;align-items:center;background:rgba(10,4,40,.55);border-radius:16px;padding:8px}
+.dl img{width:60px;height:60px;border-radius:14px;object-fit:cover;border:2px solid var(--gold)}
+.hint{font-size:15px;text-align:center;color:var(--mute)}
+.mini{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.mini .m{width:62px;text-align:center;font-size:11px;font-family:'Fredoka','Nunito',system-ui,sans-serif}.mini .m div{width:62px;height:62px;border-radius:14px;overflow:hidden;border:2px solid #5a3fc4;margin-bottom:2px}.mini .m.x div{filter:grayscale(1) brightness(.45)}
+.win{border-color:var(--gold)!important;box-shadow:0 0 14px rgba(255,210,63,.6)}
+.scr>*{flex-shrink:0}
+body:not([data-scr=menu]):not([data-scr=splash]) #bg .moon{opacity:.25}
+/* ---- v5 ---- */
+#bg{background:#0b0630}
+#bg .bgi{position:absolute;inset:0;background:url(bg.webp) center/cover no-repeat;transition:filter 1.2s}
+#bg .tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,170,60,.0),rgba(255,90,150,.0));transition:background 1.2s;mix-blend-mode:soft-light}
+body[data-phase=day] #bg .tint{background:linear-gradient(180deg,rgba(255,200,90,.85),rgba(255,90,150,.7))}
+body[data-phase=day] #bg .bgi{filter:brightness(1.15) saturate(1.1)}
+#bg .stars,#bg .moon,#bg svg{display:none}
+body:not([data-scr=menu]):not([data-scr=splash]):not([data-scr=setup]) #bg .bgi{filter:brightness(.7)}
+body[data-phase=day]:not([data-scr=menu]):not([data-scr=splash]):not([data-scr=setup]) #bg .bgi{filter:brightness(.95) saturate(1.1)}
+.logo{-webkit-mask-image:none;mask-image:none;width:min(78vw,330px);animation:float 4s ease-in-out infinite,glow 3s ease-in-out infinite}
+@keyframes glow{50%{filter:drop-shadow(0 0 22px rgba(255,210,63,.75)) drop-shadow(0 10px 18px rgba(0,0,0,.5))}}
+.lgsm{width:120px;display:block;margin:0 auto;animation:float 4s ease-in-out infinite}
+.hr{border:0;border-top:1px solid rgba(255,255,255,.15);width:100%}
+.cbar{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.pill{display:flex;align-items:center;gap:4px;background:rgba(20,8,60,.8);border:3px solid var(--line);border-radius:18px;padding:3px 4px 3px 8px;font-family:'Fredoka','Nunito',sans-serif;font-size:15px;cursor:pointer;white-space:nowrap}
+.pill u{text-decoration:none;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:linear-gradient(180deg,#6cf06f,#22b836);color:#fff;font-size:17px;line-height:1;margin-left:2px}
+.ib{position:relative;background:none;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:0 2px;display:flex;flex-direction:column;align-items:center}.ib small{font-size:9.5px;font-family:'Fredoka','Nunito',sans-serif}
+.rd{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#ff3b4e;color:#fff;font-size:11px;font-style:normal;display:grid;place-items:center;padding:0 3px;border:2px solid #fff}
+.mm{display:grid;grid-template-columns:68px 1fr;gap:6px;align-items:center}.sidecol{display:flex;flex-direction:column;gap:8px}
+.sbtn{position:relative;background:rgba(20,8,60,.85);border:3px solid var(--line);border-radius:16px;color:#fff;font-family:'Fredoka','Nunito',sans-serif;font-size:11px;line-height:1.1;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}.sbtn span{font-size:26px}
+.mmc{display:flex;justify-content:center}
+.scene{width:100%;display:block;margin:-34px 0 -50px;pointer-events:none;position:relative;z-index:0}
+.startb{position:relative;z-index:1;max-width:340px;margin:0 auto}
+.bnav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bnav button{background:rgba(20,8,60,.88);border:3px solid var(--line);border-radius:16px;color:#fff;font-family:'Fredoka','Nunito',sans-serif;font-size:13px;padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 #170a46}.bnav button span{font-size:26px}
+.ttlp{font-family:'Fredoka','Nunito',sans-serif;font-size:22px;background:rgba(20,8,60,.85);border:3px solid var(--line);border-radius:18px;padding:8px 22px;flex:1;margin:0 8px}
+.gl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px}
+.gc{display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;font-size:11px;line-height:1.1;background:none;border:0;color:#fff;padding:0;cursor:pointer;min-width:0}
+.gc .tile{width:100%}.gc b{font-family:'Fredoka','Nunito',sans-serif;font-size:12px;margin-top:3px}.gc small{font-size:9.5px;color:var(--mute);font-weight:700}
+.mq{display:flex;align-items:center;gap:4px;margin-top:3px}.mq button{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);background:#3b1f94;color:#fff;font-size:16px;line-height:1;padding:0;cursor:pointer}.mq span{min-width:16px;font-family:'Fredoka','Nunito',sans-serif;color:var(--gold);font-size:16px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{background:#331a85;border:3px solid #5a3fc4;border-radius:14px;color:#fff;font-family:'Fredoka','Nunito',sans-serif;font-size:14px;padding:10px 2px;cursor:pointer}
+.chip.on{border-color:var(--gold);background:#4b2a10;color:var(--gold);box-shadow:0 0 12px rgba(255,210,63,.55)}
+.sumrow{display:grid;grid-template-columns:1fr 112px;gap:10px;margin-top:12px}.sum{display:flex;gap:10px;align-items:center;padding:10px}.sum img{width:84px;height:84px;object-fit:cover;border-radius:12px;flex:none;border:2px solid #5a3fc4}
+.startg{flex-direction:row;font-size:20px;line-height:1;padding:8px;border-radius:20px}.startg span{text-align:left}
+.xpbox{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-weight:700;color:#fff;background:linear-gradient(180deg,#4b2aa8,#2c1773);border:3px solid var(--gold);border-radius:18px;padding:8px;cursor:pointer;box-shadow:0 0 16px rgba(255,210,63,.35)}
+.xpbox img,.xpn img{width:58px;height:58px;border-radius:14px;flex:none}.xpbox div{flex:1;min-width:0}.xpn{display:flex;gap:10px;align-items:center;border-color:var(--gold)}
+.xbig{width:140px;height:140px;border-radius:30px;animation:float 3s ease-in-out infinite;box-shadow:0 0 30px rgba(255,210,63,.4)}.xi{width:44px;height:44px;border-radius:12px;flex:none}
+.nb{border-color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:12px}.stats div{background:#1b0d4d;border-radius:12px;padding:6px 2px}.stats b{display:block;font-family:'Fredoka','Nunito',sans-serif;font-size:20px;color:var(--gold)}
+.shopg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sh{display:flex;flex-direction:column;align-items:center;gap:4px;background:#1b0d4d;border-radius:14px;padding:6px 2px;font-size:11px;font-family:'Fredoka','Nunito',sans-serif;text-align:center}.sh img{width:62px;height:62px;border-radius:12px;object-fit:cover}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dday{background:#1b0d4d;border:2px solid #5a3fc4;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px}.dday.got{opacity:.55}.dday.nxt{border-color:var(--gold);box-shadow:0 0 12px rgba(255,210,63,.6);animation:pulse 1.2s infinite}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:90;background:#1b0d4d;border:3px solid var(--gold);border-radius:16px;padding:10px 18px;font-family:'Fredoka','Nunito',sans-serif;animation:pop .3s,fade .3s 2s reverse forwards}
+.mafl{border-color:var(--gold)}.mafl.bad{border-color:var(--red)}.mafl.good{border-color:var(--green)}
+.dimg{width:84px;height:84px;border-radius:18px;overflow:hidden;border:3px solid var(--red);flex:none}.dimg img{width:100%;height:100%;object-fit:cover}
+.xb{width:30px;height:30px;border-radius:10px;border:2px solid var(--line);background:#3b1f94;color:#fff;cursor:pointer}
+</style></head><body>
+<div id="bg"></div><div id="app"></div><div id="ov"></div>
+<script>/* MAFIA WAR - the 21 characters (UCP Studio) */
+var ROLES = [], RB = {};
+function R(id, name, team, side, tag, desc, ab) {
+  var r = { id: id, name: name, team: team, side: side, tag: tag, desc: desc, ab: ab || null, card: 'cards/' + id + '.webp', av: 'av/' + id + '.webp' };
+  ROLES.push(r); RB[id] = r;
+}
+/* MAFIA TEAM (7) */
+R('boss', 'Big Boss', 'mafia', 'mafia', 'Mafia Leader', 'Mafia leader. You look innocent to the Detective. Pick the night victim: your choice is the final Mafia decision.', { k: 'mvote', t: 'Choose tonight\'s victim. As Big Boss, your choice is final.' });
+R('hitman', 'Hitman', 'mafia', 'mafia', 'Eliminate Target', 'Special Mafia attacker. Choose a player and eliminate them. You need 1 night to reload after each shot.', { k: 'attack', cd: 2, t: 'Choose a target to eliminate.' });
+R('poisoner', 'Poisoner', 'mafia', 'mafia', 'Poison Player', 'Poison a player at night. They are eliminated one night later, unless the Doctor protects them that night.', { k: 'poison', t: 'Choose a player to poison.' });
+R('informer', 'Informer', 'mafia', 'mafia', 'Reveal Team', 'Each night learn if a player belongs to the Mafia, City or Special team.', { k: 'team', t: 'Choose a player to learn their team.' });
+R('nightowl', 'Night-Owl', 'mafia', 'mafia', 'Extra Attack', 'Pick a backup victim. If the Doctor blocks the Mafia attack, you get ONE extra backup attack (once per game).', { k: 'backup', n: 1, t: 'Choose a backup victim. It is used only if the Doctor blocks the Mafia attack.' });
+R('blackout', 'Blackout', 'mafia', 'mafia', 'Cancel Ability', 'Cancel one player\'s night ability for tonight.', { k: 'cancel', t: 'Choose a player. Their night power is cancelled tonight.' });
+R('mafia', 'Mafia', 'mafia', 'mafia', 'Night Attack', 'Standard Mafia member. Vote with your team each night to eliminate a player.', { k: 'mvote', t: 'Choose tonight\'s victim. The Big Boss makes the final call.' });
+/* CITY TEAM (8) */
+R('detective', 'Detective', 'city', 'city', 'Investigate', 'Investigate one player each night: Mafia or Not Mafia. The Big Boss looks innocent!', { k: 'inv', t: 'Choose a player to investigate.' });
+R('doctor', 'Doctor', 'city', 'city', 'Protect Player', 'Protect one player each night from attacks. You cannot protect the same player two nights in a row.', { k: 'protect', t: 'Choose a player to protect tonight.' });
+R('bodyguard', 'Bodyguard', 'city', 'city', 'Sacrificial Shield', 'Protect one player. If they are attacked, you take the blow instead and are out.', { k: 'guard', t: 'Choose a player to guard tonight.' });
+R('profiler', 'Profiler', 'city', 'city', 'Reveal Role', 'Learn one player\'s exact character. You can do this only once per game.', { k: 'role', n: 1, t: 'Choose a player to learn their exact character (once per game).' });
+R('grandma', 'Grandma', 'city', 'city', 'Tough Matriarch', 'The first night attack on you fails and the attacker is eliminated instead. The second attack can eliminate you.', null);
+R('shielded', 'Shielded Citizen', 'city', 'city', 'Free Shield', 'You survive the first Mafia attack on you with a free shield.', null);
+R('lucky', 'Lucky Charm', 'city', 'city', 'Survive Voting', 'You survive the first time you are voted out in public voting.', null);
+R('civilian', 'Civilian', 'city', 'city', 'No Special Power', 'A regular citizen with no night power. Talk, think and vote to find the Mafia.', null);
+/* SPECIAL / NEUTRAL TEAM (7) */
+R('witch', 'Witch', 'special', 'city', 'Life or Death', 'Once per game, at night, choose: kill one player OR revive a player who is out. You win with the City.', { k: 'witch', n: 1, t: 'Choose your magic, then choose a player.' });
+R('jester', 'Jester', 'special', 'solo', 'Win On Vote', 'You win on your own if the town votes you out in public voting.', null);
+R('serial', 'Serial Killer', 'special', 'solo', 'Night Stalker', 'Eliminate one player every night. You win on your own by outlasting everyone else.', { k: 'attack', t: 'Choose a player to eliminate.' });
+R('cupid', 'Cupid / Lover', 'special', 'city', 'Link Lovers', 'Once per game, link two players. If one dies, the other dies too. You win with the City.', { k: 'link', n: 1, two: 1, t: 'Choose two players to link as lovers (once per game).' });
+R('executioner', 'Executioner', 'special', 'solo', 'Secret Target', 'You get a secret target. You win if the town votes your target out. If your target dies another way, you join the City.', null);
+R('double', 'Double Agent', 'special', 'city', 'Secret Allegiance', 'You look like a Civilian. If the Mafia attack you at night, you survive and secretly join the Mafia.', null);
+R('changer', 'Game Changer', 'special', 'city', 'Swap Powers', 'Choose two players. Tonight their night actions swap owners and are done first. You can use this only ONCE per game. You win with the City.', { k: 'swap', n: 1, two: 1, others: 1, t: 'Choose two players. Their night actions swap owners tonight (only once per game).' });
+var XPW = {
+  mirror: { id: 'mirror', name: 'Pass / Mirror', icon: 'xp/mirror.webp', desc: 'If someone attacks or scans you tonight, it is redirected to a random player.', pick: 0 },
+  shield: { id: 'shield', name: 'Shield / Protection', icon: 'xp/shield.webp', desc: 'Protect yourself or another player from a night attack tonight.', pick: 1 },
+  counter: { id: 'counter', name: 'Counter / Re-attack', icon: 'xp/counter.webp', desc: 'If someone attacks you tonight, the attacker is eliminated instead.', pick: 0 },
+  scan: { id: 'scan', name: 'Scan / Search', icon: 'xp/scan.webp', desc: 'Check the team of one player. You see the result right away.', pick: 1 }
+};
+var XPIDS = ['mirror', 'shield', 'counter', 'scan'];
+var TEAMN = { mafia: 'Mafia', city: 'City', special: 'Special' };
+
+
+/* MAFIA WAR engine v4 - pure logic */
+var E = (function () {
+  var rb = (typeof RB !== 'undefined') ? RB : require('./roles.js').RB;
+  var TN = { mafia: 'Mafia team', city: 'City team', special: 'Special team' };
+  function shuffle(a, rng) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pick(rng, a) { return a[Math.floor(rng() * a.length)]; }
+  /* choose roles for N players from an allowed pool */
+  function compose(N, pool, rng) {
+    rng = rng || Math.random;
+    var ok = function (id) { return !pool || pool.indexOf(id) >= 0; };
+    var nM = Math.max(1, Math.round(N / 4)), nS = N >= 14 ? 3 : N >= 10 ? 2 : N >= 7 ? 1 : 0;
+    var mo = ['boss', 'mafia', 'hitman', 'poisoner', 'informer', 'nightowl', 'blackout'].filter(ok);
+    if (N < 6) mo = mo.filter(function (x) { return x !== 'boss'; }).concat(['boss'].filter(ok));
+    var so = shuffle(['jester', 'cupid', 'witch', 'serial', 'executioner', 'double', 'changer'].filter(ok), rng);
+    var co = ['detective', 'doctor', 'bodyguard', 'grandma', 'profiler', 'shielded', 'lucky'].filter(ok);
+    var out = [], i;
+    if (!mo.length) mo = ['mafia'];
+    for (i = 0; i < nM; i++) out.push(i < mo.length ? mo[i] : 'mafia');
+    for (i = 0; i < nS && i < so.length; i++) out.push(so[i]);
+    var cityNeed = N - out.length;
+    for (i = 0; i < cityNeed; i++) out.push(i < co.length ? co[i] : (ok('civilian') || !co.length ? 'civilian' : co[i % co.length]));
+    return shuffle(out.slice(0, N), rng);
+  }
+  /* manual mode: counts = {roleId: n}; rest are Civilians */
+  function composeManual(N, counts, rng) {
+    var out = []; Object.keys(counts).forEach(function (k) { for (var i = 0; i < counts[k]; i++) out.push(k); });
+    while (out.length < N) out.push('civilian');
+    return shuffle(out.slice(0, N), rng || Math.random);
+  }
+  function newGame(o) {
+    var rng = o.rng || Math.random, G = { rng: rng, night: 0, day: 0, cfg: o.cfg || {}, over: null, players: [], dead: [], acts: {}, news: [], lastDeaths: [] };
+    o.roles.forEach(function (rid, i) {
+      var r = rb[rid];
+      G.players.push({ id: i, name: (o.names && o.names[i]) || ('Player ' + (i + 1)), bot: !!(o.bots && o.bots[i]), role: rid, team: r.team, side: r.side, alive: true,
+        shield: rid === 'shielded' ? 1 : 0, luck: rid === 'lucky' ? 1 : 0, gran: rid === 'grandma' ? 1 : 0, used: 0, lastUse: -9, lastProt: -1,
+        link: null, fx: [], inbox: [], found: {}, exTarget: null, won: false, cancelled: false });
+    });
+    var XL = (G.cfg.xpOn && G.cfg.xpList && G.cfg.xpList.length) ? G.cfg.xpList : [];
+    G.players.forEach(function (p) { p.xp = null; p.xpUsed = false; if (XL.length && rng() * 100 < (G.cfg.xpChance || 50)) p.xp = pick(rng, XL); });
+    G.fx = { shield: {}, mirror: {}, counter: {} };
+    G.players.forEach(function (p) {
+      if (p.role === 'executioner') { var c = G.players.filter(function (q) { return q.side === 'city' && q.id !== p.id; }); if (!c.length) c = G.players.filter(function (q) { return q.id !== p.id; }); p.exTarget = pick(rng, c).id; }
+    });
+    return G;
+  }
+  function P(G, i) { return G.players[i]; }
+  function alive(G) { return G.players.filter(function (p) { return p.alive; }); }
+  function mates(G, p) { return G.players.filter(function (q) { return q.side === 'mafia' && q.id !== p.id; }); }
+  /* what can this player do tonight? null = nothing */
+  function spec(G, p) {
+    var a = rb[p.role].ab; if (!p.alive || !a) return null;
+    if (a.n && p.used >= a.n) return { mode: 'used', note: 'You already used your power.' };
+    if (a.cd && G.night - p.lastUse < a.cd) return { mode: 'cooldown', note: 'Your Hitman is reloading. Rest tonight.' };
+    var al = alive(G), ids = function (f) { return al.filter(f).map(function (q) { return q.id; }); };
+    var notme = function (q) { return q.id !== p.id; };
+    var foe = function (q) { return q.id !== p.id && q.side !== 'mafia'; };
+    var two = a.two ? 'two' : 'target';
+    if (a.k === 'mvote' || a.k === 'attack' && p.side === 'mafia' || a.k === 'poison' || a.k === 'backup') return { mode: 'target', cands: ids(foe), a: a };
+    if (a.k === 'protect') return { mode: 'target', cands: ids(function (q) { return (G.cfg.docSelf !== false || q.id !== p.id) && !(q.id === p.lastProt && G.night - p.lastProtN <= 1); }), a: a };
+    if (a.k === 'witch') return { mode: 'witch', cands: ids(notme), dead: G.players.filter(function (q) { return !q.alive; }).map(function (q) { return q.id; }), a: a };
+    if (a.k === 'link') return { mode: 'two', cands: ids(function () { return true; }), a: a };
+    if (a.k === 'swap') return { mode: 'two', cands: ids(notme), a: a };
+    return { mode: 'target', cands: ids(notme), a: a };
+  }
+  function apparentMafia(q) { return q.side === 'mafia' && q.role !== 'boss'; }
+  return { shuffle: shuffle, pick: pick, compose: compose, composeManual: composeManual, newGame: newGame, P: P, alive: alive, mates: mates, spec: spec, apparentMafia: apparentMafia, rb: rb, TN: TN };
+})();
+
+
+/* night resolution, voting, win check, bots */
+(function (E) {
+  var rb = E.rb, P = E.P;
+  E.startNight = function (G) { G.night++; G.acts = {}; G.fx = { shield: {}, mirror: {}, counter: {} }; G.players.forEach(function (p) { p.cancelled = false; }); };
+  E.act = function (G, pid, a) { G.acts[pid] = a; };
+  E.kill = function (G, id, cause, out) {
+    var q = [[id, cause]], seen = {}, n = 0;
+    while (q.length) {
+      var it = q.shift(), p = P(G, it[0]); if (seen[p.id] || !p.alive) continue;
+      seen[p.id] = 1; p.alive = false; G.dead.push(p.id); out.push({ id: p.id, cause: it[1] }); n++;
+      if (p.link !== null && P(G, p.link).alive && !seen[p.link]) q.push([p.link, 'love']);
+    }
+    return n;
+  };
+  E.resolveNight = function (G) {
+    var N = G.night, deaths = [], news = [], rng = G.rng, A = [];
+    G.players.forEach(function (p) {
+      var a = G.acts[p.id], sp = E.spec(G, p);
+      if (!a || !sp || (sp.mode !== 'target' && sp.mode !== 'two' && sp.mode !== 'witch') || !a.t || !a.t.length) return;
+      if (sp.mode === 'witch' && a.mode === 'rev') { if (sp.dead.indexOf(a.t[0]) < 0) return; A.push({ p: p, k: 'revive', t: a.t, o: sp.a, sw: 0 }); return; }
+      var okc = sp.cands; if (a.t.some(function (t) { return okc.indexOf(t) < 0 || !P(G, t).alive; })) return;
+      A.push({ p: p, k: sp.a.k === 'witch' ? 'wkill' : sp.a.k, t: a.t, o: sp.a, sw: 0 });
+    });
+    /* 1. Game Changer: swap who owns the two players' actions, and they run first */
+    A.filter(function (x) { return x.k === 'swap' && x.t.length === 2; }).forEach(function (x) {
+      x.p.used++;
+      var a = A.filter(function (y) { return y.k !== 'swap' && y.p.id === x.t[0]; })[0], b = A.filter(function (y) { return y.k !== 'swap' && y.p.id === x.t[1]; })[0];
+      if (a) { a.p = P(G, x.t[1]); a.sw = 1; } if (b) { b.p = P(G, x.t[0]); b.sw = 1; }
+    });
+    A = A.filter(function (x) { return x.k !== 'swap'; }).sort(function (a, b) { return b.sw - a.sw; });
+    /* 2. Blackout cancels */
+    var cancelled = {};
+    A.forEach(function (x) { if (x.k === 'cancel') cancelled[x.t[0]] = 1; });
+    Object.keys(cancelled).forEach(function (id) { P(G, +id).inbox.push('Your night power was cancelled tonight!'); });
+    var live = A.filter(function (x) { return x.k !== 'cancel' && !cancelled[x.p.id]; });
+    var prot = {}, guard = {};
+    Object.keys(G.fx.shield).forEach(function (t) { prot[t] = (prot[t] || []).concat(G.fx.shield[t]); });
+    live.forEach(function (x) { var t = x.t[0]; if (x.k === 'protect') { (prot[t] = prot[t] || []).push(x.p.id); x.p.lastProt = t; x.p.lastProtN = N; } if (x.k === 'guard') (guard[t] = guard[t] || []).push(x.p.id); });
+    live.forEach(function (x) { if (x.k === 'link') { var q = P(G, x.t[0]), b = P(G, x.t[1]); x.p.used++; q.link = b.id; b.link = q.id; q.inbox.push('Cupid linked you with ' + b.name + '. If one dies, both die.'); b.inbox.push('Cupid linked you with ' + q.name + '. If one dies, both die.'); x.p.inbox.push('You linked ' + q.name + ' and ' + b.name + '.'); } });
+    /* attack machinery */
+    var res = { savedByDoc: false };
+    function hit(at) {
+      var t = P(G, at.t); if (!t.alive) return 'dead';
+      if (G.fx.counter[t.id]) { var cs = P(G, at.src); if (cs.alive) E.kill(G, cs.id, 'counter', deaths); news.push('A counter-attack caught the attacker!'); t.inbox.push('Your Counter power worked! The attacker is out.'); return 'counter'; }
+      if (G.fx.mirror[t.id] && !at.redir) { var mp = E.alive(G).filter(function (q) { return q.id !== t.id; }); if (mp.length) { var nt = E.pick(rng, mp); t.inbox.push('Your Mirror power redirected an attack!'); return hit({ src: at.src, t: nt.id, mafia: at.mafia, kind: at.kind, delayed: at.delayed, redir: 1 }); } }
+      if (prot[t.id]) { prot[t.id].forEach(function (d) { if (P(G, d).alive) P(G, d).inbox.push('Your patient was attacked tonight. You saved them!'); }); return 'saved'; }
+      if (guard[t.id] && !at.delayed) { var g = guard[t.id].filter(function (d) { return P(G, d).alive; })[0]; if (g !== undefined) { E.kill(G, g, 'guard', deaths); news.push('The Bodyguard took the hit!'); return 'guard'; } }
+      if (t.role === 'grandma' && t.gran > 0) { t.gran--; var s = P(G, at.src); if (s.alive) { E.kill(G, s.id, 'grandma', deaths); } news.push('Grandma fought back!'); t.inbox.push('You fought off an attacker!'); return 'gran'; }
+      if (t.role === 'double' && t.side !== 'mafia' && at.mafia) { t.side = 'mafia'; t.team = 'mafia'; t.inbox.push('You were attacked and JOINED THE MAFIA! Your team: ' + E.mates(G, t).map(function (m) { return m.name + ' (' + rb[m.role].name + ')'; }).join(', ') + '.'); E.mates(G, t).forEach(function (m) { if (m.alive) m.inbox.push(t.name + ' secretly joined the Mafia!'); }); return 'conv'; }
+      if (t.role === 'shielded' && t.shield > 0 && at.mafia) { t.shield--; t.inbox.push('Your free shield saved you from a Mafia attack!'); return 'shield'; }
+      E.kill(G, t.id, at.kind, deaths); return 'dead';
+    }
+    /* poisons that are due */
+    G.players.forEach(function (q) { if (!q.alive) return; var keep = []; q.fx.forEach(function (f) { if (f.due <= N) hit({ src: f.src, t: q.id, mafia: true, kind: 'poison', delayed: 1 }); else keep.push(f); }); q.fx = keep; });
+    /* mafia team attack: Big Boss decides */
+    var mv = live.filter(function (x) { return x.k === 'mvote'; }), main = null, mres = null;
+    if (mv.length) {
+      var boss = mv.filter(function (x) { return x.p.role === 'boss' && x.p.alive; })[0], tgt, src;
+      if (boss) { tgt = boss.t[0]; src = boss.p.id; }
+      else { var c = {}, top = 0, cc = []; mv.forEach(function (x) { c[x.t[0]] = (c[x.t[0]] || 0) + 1; }); Object.keys(c).forEach(function (k) { if (c[k] > top) { top = c[k]; cc = [+k]; } else if (c[k] === top) cc.push(+k); }); tgt = E.pick(rng, cc); src = mv.filter(function (x) { return x.t[0] === tgt; })[0].p.id; }
+      main = { src: src, t: tgt, mafia: true, kind: 'mafia' }; mres = hit(main);
+    }
+    live.forEach(function (x) {
+      var t = x.t[0], q = P(G, t);
+      if (x.k === 'attack') { x.p.used += 0; x.p.lastUse = N; hit({ src: x.p.id, t: t, mafia: x.p.side === 'mafia', kind: x.p.role }); }
+      else if (x.k === 'poison') { q.fx.push({ due: N + 1, src: x.p.id }); }
+      else if (x.k === 'backup' && mres === 'saved' && x.p.alive && x.p.used < 1) { x.p.used++; x.p.inbox.push('Your backup attack was launched!'); hit({ src: x.p.id, t: t, mafia: true, kind: 'mafia' }); mres = 'backed'; }
+      else if (x.k === 'wkill') { x.p.used++; hit({ src: x.p.id, t: t, mafia: false, kind: 'witch' }); }
+    });
+    live.forEach(function (x) { if (x.k === 'revive') { var q = P(G, x.t[0]); x.p.used++; if (!q.alive) { q.alive = true; G.dead = G.dead.filter(function (d) { return d !== q.id; }); news.push(q.name + ' came back to life!'); q.inbox.push('The Witch brought you back to life!'); } } });
+    G.players.forEach(function (q) { if (q.alive && q.role === 'executioner' && q.side === 'solo' && !P(G, q.exTarget).alive) { q.side = 'city'; q.inbox.push('Your target is gone. You now win with the City.'); } });
+    G.lastDeaths = deaths; G.news = news; E.checkWin(G);
+    return { deaths: deaths, news: news };
+  };
+  /* voting */
+  E.applyVote = function (G, votes) {
+    var w = {}, skip = 0, out = { w: w, skip: 0, target: null, text: '', deaths: [] };
+    Object.keys(votes).forEach(function (v) { if (!P(G, +v).alive) return; var t = votes[v]; if (t === -1 || t === null) skip++; else w[t] = (w[t] || 0) + 1; });
+    out.skip = skip; var top = 0, c = [];
+    Object.keys(w).forEach(function (k) { if (w[k] > top) { top = w[k]; c = [+k]; } else if (w[k] === top) c.push(+k); });
+    if (!c.length || skip > top) out.text = 'Nobody was voted out.';
+    else if (c.length > 1) { if (G.cfg.tie === 'random') out.target = E.pick(G.rng, c); else out.text = 'It is a tie. Nobody is voted out.'; }
+    else out.target = c[0];
+    if (out.target !== null) {
+      var t = P(G, out.target);
+      if (t.role === 'lucky' && t.luck > 0) { t.luck--; out.text = t.name + ' was lucky and survived the vote!'; out.lucky = t.id; out.target = null; }
+      else {
+        out.text = t.name + ' was voted out!'; E.kill(G, t.id, 'vote', out.deaths);
+        if (t.role === 'jester') { t.won = true; G.over = { winner: 'jester', text: 'The Jester ' + t.name + ' fooled the whole town and wins!', ids: [t.id] }; }
+        G.players.forEach(function (q) { if (q.role === 'executioner' && q.side === 'solo' && q.exTarget === t.id && !G.over) { q.won = true; G.over = { winner: 'executioner', text: 'The Executioner ' + q.name + ' got their target and wins!', ids: [q.id] }; } });
+      }
+    }
+    G.players.forEach(function (q) { if (q.alive && q.role === 'executioner' && q.side === 'solo' && !P(G, q.exTarget).alive && !G.over) { q.side = 'city'; q.inbox.push('Your target is gone. You now win with the City.'); } });
+    G.lastDeaths = out.deaths; G.day++;
+    if (!G.over) E.checkWin(G);
+    return out;
+  };
+  E.checkWin = function (G) {
+    if (G.over) return G.over;
+    var al = E.alive(G), M = al.filter(function (p) { return p.side === 'mafia'; }).length, K = al.filter(function (p) { return p.role === 'serial'; }).length, res = null;
+    if (M === 0 && K === 0) res = 'city';
+    else if (K === 0 && M >= al.length - M) res = 'mafia';
+    else if (al.length <= 2 && K && !M) res = 'serial';
+    else if (al.length <= 2 && K && M) res = 'draw';
+    if (!res) return null;
+    var f = res === 'serial' ? function (p) { return p.role === 'serial'; } : function (p) { return p.side === res; };
+    var ids = res === 'draw' ? [] : G.players.filter(f).map(function (p) { return p.id; });
+    ids.forEach(function (i) { P(G, i).won = true; });
+    var T = { mafia: 'The Mafia took over the town!', city: 'The City wins! All the Mafia are gone.', serial: 'The Serial Killer outlasted everyone!', draw: 'Nobody wins. It is a draw!' };
+    G.over = { winner: res, text: T[res], ids: ids }; return G.over;
+  };
+  /* instant scans: result is known at once */
+  var INST = { inv: 1, team: 1, role: 1 };
+  E.isInstant = function (k) { return !!INST[k]; };
+  function seen(G, scanner, t) {
+    var q = P(G, t);
+    if (G.fx.mirror[t]) { var pool = E.alive(G).filter(function (z) { return z.id !== scanner.id && z.id !== t; }); if (pool.length) q = E.pick(G.rng, pool); }
+    return q;
+  }
+  E.instant = function (G, p, k, t) {
+    var q0 = P(G, t), q = seen(G, p, t), msg;
+    if (k === 'inv') { var m = E.apparentMafia(q); msg = q0.name + ' is ' + (m ? 'MAFIA!' : 'NOT Mafia.'); p.found[t] = m ? 'mafia' : 'clear'; }
+    else if (k === 'team') { msg = q0.name + ' belongs to the ' + E.TN[q.team] + '.'; p.found[t] = q.team; }
+    else { p.used++; msg = q0.name + ' is the ' + rb[q.role].name + '.'; p.found[t] = q.team === 'mafia' ? 'mafia' : 'clear'; }
+    return msg;
+  };
+  E.submit = function (G, p, a) {
+    var sp = E.spec(G, p); if (!sp || !a || !a.t) return '';
+    if (sp.mode === 'target' && E.isInstant(sp.a.k) && sp.cands.indexOf(a.t[0]) >= 0) return E.instant(G, p, sp.a.k, a.t[0]);
+    E.act(G, p.id, a); return '';
+  };
+  E.useExtra = function (G, p, k, t) {
+    if (!p.alive || p.xp !== k || p.xpUsed) return '';
+    p.xpUsed = true;
+    if (k === 'shield') { (G.fx.shield[t] = G.fx.shield[t] || []).push(p.id); return (t === p.id ? 'You' : P(G, t).name) + (t === p.id ? ' are' : ' is') + ' protected tonight.'; }
+    if (k === 'mirror') { G.fx.mirror[p.id] = 1; return 'Mirror is ON. Attacks and scans on you are redirected tonight.'; }
+    if (k === 'counter') { G.fx.counter[p.id] = 1; return 'Counter is ON. Anyone who attacks you tonight is eliminated.'; }
+    var q = seen(G, p, t); p.found[t] = q.team === 'mafia' ? 'mafia' : 'clear';
+    return P(G, t).name + ' belongs to the ' + E.TN[q.team] + '.';
+  };
+  E.botExtra = function (G, p) {
+    if (!p.alive || !p.xp || p.xpUsed || G.rng() > .3) return;
+    var al = E.alive(G).filter(function (q) { return q.id !== p.id; });
+    if (p.xp === 'shield') E.useExtra(G, p, 'shield', p.id);
+    else if (p.xp === 'scan') { if (al.length) E.useExtra(G, p, 'scan', E.pick(G.rng, al).id); }
+    else E.useExtra(G, p, p.xp, p.id);
+  };
+  /* bots */
+  E.botNight = function (G, p) {
+    var sp = E.spec(G, p); if (sp && sp.mode === 'witch') { if (G.rng() > .3) return null; if (sp.dead.length && G.rng() < .4) return { t: [E.pick(G.rng, sp.dead)], mode: 'rev' }; return sp.cands.length ? { t: [E.pick(G.rng, sp.cands)], mode: 'kill' } : null; }
+    if (!sp || (sp.mode !== 'target' && sp.mode !== 'two') || !sp.cands.length) return null;
+    var c = sp.cands.slice(), k = sp.a.k, rng = G.rng;
+    if (sp.mode === 'two') { if (c.length < 2) return null; var s = E.shuffle(c, rng); return { t: [s[0], s[1]] }; }
+    if (k === 'inv' || k === 'team' || k === 'role') { var un = c.filter(function (i) { return !p.found[i]; }); if (un.length) c = un; }
+    if (k === 'mvote' || k === 'attack' || k === 'poison' || k === 'backup' || k === 'cancel') { if (p.side !== 'mafia') { var bad = c.filter(function (i) { return p.found[i] === 'mafia'; }); if (bad.length) c = bad; } }
+    return { t: [E.pick(rng, c)] };
+  };
+  E.botVote = function (G, p) {
+    var al = E.alive(G).filter(function (q) { return q.id !== p.id; }), rng = G.rng;
+    if (!al.length) return -1;
+    var bad = al.filter(function (q) { return p.found[q.id] === 'mafia'; });
+    if (bad.length && p.side !== 'mafia') return E.pick(rng, bad).id;
+    var c = p.side === 'mafia' ? al.filter(function (q) { return q.side !== 'mafia'; }) : al.filter(function (q) { return p.found[q.id] !== 'clear'; });
+    if (!c.length) c = al;
+    if (p.role === 'executioner' && P(G, p.exTarget).alive && p.side === 'solo') return p.exTarget;
+    if (p.role === 'jester') return -1;
+    if (rng() < .08) return -1;
+    return E.pick(rng, c).id;
+  };
+})(typeof E !== 'undefined' ? E : require('./engine.js'));
+
+/* sound + voice (all synthesized, no files) */
+var SND = (function () {
+  var bgmEl = null, bgmMult = 1, duck = 1;
+  var ctx, master, musicG, sfxG, S = { master: .9, sfx: 1, music: .5, voice: 1, on: true, vOn: true, mOn: true }, timer = null, step = 0;
+  try { var sv = JSON.parse(localStorage.getItem('mw4snd') || 'null'); if (sv) for (var k in sv) S[k] = sv[k]; } catch (e) {}
+  function save() { try { localStorage.setItem('mw4snd', JSON.stringify(S)); } catch (e) {} }
+  var bgmStarted = false;
+  function init() {
+    if (!bgmStarted) { bgmStarted = true; if (S.on && S.mOn) music(true); }
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    master = ctx.createGain(); master.connect(ctx.destination); sfxG = ctx.createGain(); sfxG.connect(master); musicG = ctx.createGain(); musicG.connect(master); vol();
+  }
+  function initAudioOnly() {}
+  function vol() { bgmVol(); if (!ctx) return; master.gain.value = S.on ? S.master : 0; sfxG.gain.value = S.sfx; musicG.gain.value = S.mOn ? S.music * .35 : 0; }
+  function tone(f, d, type, v, delay, slide, out) {
+    if (!ctx || !S.on) return; var t = ctx.currentTime + (delay || 0), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide), t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || .3, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(out || sfxG); o.start(t); o.stop(t + d + .05);
+  }
+  function noise(d, v, f, delay) {
+    if (!ctx || !S.on) return; var t = ctx.currentTime + (delay || 0), n = ctx.sampleRate * d, b = ctx.createBuffer(1, n, ctx.sampleRate), a = b.getChannelData(0);
+    for (var i = 0; i < n; i++) a[i] = Math.random() * 2 - 1;
+    var s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; fl.type = 'lowpass'; fl.frequency.value = f || 1500;
+    g.gain.setValueAtTime(v || .3, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(fl); fl.connect(g); g.connect(sfxG); s.start(t);
+  }
+  var FX = {
+    click: function () { tone(660, .07, 'triangle', .25); tone(990, .06, 'triangle', .15, .03); },
+    tap: function () { tone(440, .06, 'sine', .2, 0, 520); },
+    back: function () { tone(500, .1, 'triangle', .2, 0, 300); },
+    flip: function () { noise(.35, .25, 2500); tone(300, .3, 'sine', .15, 0, 900); },
+    reveal: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, .35, 'triangle', .22, i * .08); }); },
+    night: function () { tone(220, 1.2, 'sine', .25, 0, 110); tone(165, 1.4, 'triangle', .15, .1, 82); noise(1, .08, 400); },
+    day: function () { [392, 523, 659, 784].forEach(function (f, i) { tone(f, .5, 'sine', .22, i * .12); }); },
+    kill: function () { noise(.5, .5, 900); tone(160, .6, 'sawtooth', .3, 0, 40); tone(80, .7, 'square', .2, .05, 30); },
+    heal: function () { [659, 880, 1175].forEach(function (f, i) { tone(f, .4, 'sine', .22, i * .1); }); },
+    vote: function () { tone(300, .12, 'square', .18); tone(450, .12, 'square', .18, .1); },
+    tick: function () { tone(1200, .04, 'square', .1); },
+    warn: function () { tone(880, .12, 'square', .2); tone(880, .12, 'square', .2, .18); },
+    win: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, .3, 'triangle', .25, i * .13); }); },
+    lose: function () { [392, 349, 311, 262].forEach(function (f, i) { tone(f, .45, 'sawtooth', .18, i * .22); }); },
+    magic: function () { for (var i = 0; i < 6; i++) tone(800 + i * 220, .25, 'sine', .15, i * .05); },
+    pass: function () { noise(.25, .2, 3000); tone(500, .15, 'triangle', .15, 0, 900); },
+    error: function () { tone(180, .25, 'square', .2); }
+  };
+  var FILES = { win: 'win', reveal: 'reveal', kill: 'kill', heal: 'heal', day: 'day', magic: 'treasure', coin: 'coin', level: 'level' }, cache = {};
+  function playFile(n) { try { var a = cache[n] || (cache[n] = new Audio('snd/' + FILES[n] + '.mp3')); var c = a.cloneNode(); c.volume = Math.min(1, S.sfx * S.master); c.play().catch(function () {}); return true; } catch (e) { return false; } }
+  function sfx(n) { init(); if (!S.on) return; try { if (FILES[n] && playFile(n)) return; FX[n] && FX[n](); } catch (e) {} }
+  function bgmVol() { if (bgmEl) bgmEl.volume = (S.on && S.mOn) ? Math.min(1, S.music * S.master * bgmMult * duck) : 0; }
+  function music(on) {
+    if (!bgmEl) { try { bgmEl = new Audio('snd/bgm.mp3'); bgmEl.loop = true; } catch (e) { return; } }
+    bgmVol(); if (on && S.on && S.mOn) { var p = bgmEl.play(); if (p && p.catch) p.catch(function () {}); } else bgmEl.pause();
+  }
+  function level(m) { bgmMult = m; bgmVol(); }
+  var voice = null;
+  function pickV() { if (!window.speechSynthesis) return; var vs = speechSynthesis.getVoices(); voice = vs.filter(function (v) { return /^en/i.test(v.lang); })[0] || null; }
+  if (window.speechSynthesis) { pickV(); speechSynthesis.onvoiceschanged = pickV; }
+  function say(txt) {
+    if (!S.on || !S.vOn || !window.speechSynthesis) return;
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(txt); if (voice) u.voice = voice; u.lang = 'en-US'; u.rate = .95; u.pitch = 1.05; u.volume = Math.min(1, S.voice); u.onstart = function () { duck = .3; bgmVol(); }; u.onend = u.onerror = function () { duck = 1; bgmVol(); }; speechSynthesis.speak(u); } catch (e) {}
+  }
+  return { S: S, save: save, init: init, vol: vol, sfx: sfx, say: say, music: music, level: level };
+})();
+
+/* ===== MAFIA WAR UI part 1: state, economy, overlays ===== */
+var $ = function (s) { return document.querySelector(s); };
+var BOTN = ['Zed', 'Rex', 'Ivy', 'Max', 'Luna', 'Axel', 'Nova', 'Kai', 'Milo', 'Zara', 'Finn', 'Ruby', 'Leo', 'Jinx', 'Echo', 'Sky', 'Bolt', 'Cleo', 'Dex', 'Pixel'];
+var ALLIDS = ROLES.map(function (r) { return r.id; });
+var S = { scr: 'splash', G: null, seq: [], si: 0, mode: 'reveal', votes: {}, sel: [], menu: false, ov: null, namesOpen: false };
+var TODAY = function () { return new Date().toLocaleDateString('en-CA'); };
+var PF = { name: 'Player', avatar: 'boss', owned: ['boss', 'detective', 'civilian'], xp: 0, games: 0, wins: 0, winsM: 0, winsC: 0, botGames: 0, coins: 500, gems: 10, daily: { last: '', streak: 0 }, q: { d: '', played: 0, won: 0, claimed: {} }, ach: {} };
+var CFG = { humans: 4, bots: 3, botsOn: false, names: [], pool: ALLIDS.slice(), manual: false, counts: {},
+  rules: { docSelf: true, reveal: true, tie: 'none', timer: 120, showMafia: true, showCount: true, xpOn: true, xp: { mirror: true, shield: true, counter: true, scan: true }, xpChance: 50, house: [] } };
+try {
+  var _p = JSON.parse(localStorage.getItem('mw5pf') || 'null'); if (_p) PF = Object.assign(PF, _p);
+  var _c = JSON.parse(localStorage.getItem('mw5cfg') || 'null'); if (_c) { CFG = Object.assign(CFG, _c); CFG.rules = Object.assign({ docSelf: true, reveal: true, tie: 'none', timer: 120, showMafia: true, showCount: true, xpOn: true, xp: { mirror: true, shield: true, counter: true, scan: true }, xpChance: 50, house: [] }, _c.rules || {}); }
+} catch (e) {}
+function saveAll() { try { localStorage.setItem('mw5pf', JSON.stringify(PF)); localStorage.setItem('mw5cfg', JSON.stringify(CFG)); } catch (e) {} }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function av(id, cls) { return '<img class="' + (cls || '') + '" src="' + RB[id].av + '" alt="">'; }
+function setPhase(ph) { document.body.setAttribute('data-phase', ph); }
+function confetti(n) { var cs = ['#ffd23f', '#ff4d5e', '#3ddc4a', '#3f8cff', '#a45cff', '#fff']; for (var i = 0; i < (n || 60); i++) { var d = document.createElement('i'); d.className = 'fall'; d.style.left = Math.random() * 100 + 'vw'; d.style.background = cs[i % 6]; d.style.animationDuration = 2 + Math.random() * 2.5 + 's'; d.style.animationDelay = Math.random() * .6 + 's'; document.body.appendChild(d); setTimeout(function (e) { e.remove(); }, 5500, d); } }
+function flash(col) { var d = document.createElement('div'); d.className = 'flash'; d.style.background = col; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 900); }
+function sweep(ic) { var d = document.createElement('div'); d.className = 'sweep'; d.textContent = ic; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 1500); }
+function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2300); }
+/* ---------- profile / economy ---------- */
+function lvl() { return 1 + Math.floor(PF.xp / 100); }
+function resetDay() { if (PF.q.d !== TODAY()) PF.q = { d: TODAY(), played: 0, won: 0, claimed: {} }; }
+var QUESTS = [
+  { id: 'q1', name: 'Play 1 game', goal: 1, key: 'played', coins: 50, gems: 0 },
+  { id: 'q2', name: 'Win 1 game', goal: 1, key: 'won', coins: 100, gems: 2 },
+  { id: 'q3', name: 'Play 3 games', goal: 3, key: 'played', coins: 150, gems: 0 }];
+var ACH = [
+  { id: 'a1', name: 'First Game', d: 'Play 1 game', goal: 1, v: function () { return PF.games; }, gems: 3 },
+  { id: 'a2', name: 'Regular', d: 'Play 10 games', goal: 10, v: function () { return PF.games; }, gems: 8 },
+  { id: 'a3', name: 'First Win', d: 'Win 1 game', goal: 1, v: function () { return PF.wins; }, gems: 5 },
+  { id: 'a4', name: 'Champion', d: 'Win 5 games', goal: 5, v: function () { return PF.wins; }, gems: 12 },
+  { id: 'a5', name: 'Crime Boss', d: 'Win 2 games on the Mafia side', goal: 2, v: function () { return PF.winsM; }, gems: 8 },
+  { id: 'a6', name: 'Town Hero', d: 'Win 2 games on the City side', goal: 2, v: function () { return PF.winsC; }, gems: 8 },
+  { id: 'a7', name: 'Bot Buster', d: 'Play 3 games with bots', goal: 3, v: function () { return PF.botGames; }, gems: 5 },
+  { id: 'a8', name: 'Rising Star', d: 'Reach level 5', goal: 5, v: function () { return lvl(); }, gems: 10 }];
+var DAILY = [100, 150, 200, 250, 300, 400, 600];
+function dailyState() { var t = TODAY(), y = new Date(Date.now() - 864e5).toLocaleDateString('en-CA'); if (PF.daily.last === t) return { ready: false, day: PF.daily.streak }; var st = PF.daily.last === y ? PF.daily.streak : 0; return { ready: true, day: st }; }
+function achReady() { return ACH.filter(function (a) { return !PF.ach[a.id] && a.v() >= a.goal; }).length; }
+function questReady() { resetDay(); return QUESTS.filter(function (q) { return !PF.q.claimed[q.id] && PF.q[q.key] >= q.goal; }).length; }
+function price(id) { return RB[id].team === 'special' ? { gems: 20 } : { coins: RB[id].team === 'mafia' ? 400 : 300 }; }
+function dot(n) { return n ? '<i class="rd">' + (n > 9 ? '9+' : n) + '</i>' : ''; }
+/* ---------- overlays ---------- */
+function sheet(inner) { return '<div class="ov" data-a="ovclose"><div class="sheet panel" data-stop="1">' + inner + '</div></div>'; }
+function xbtn() { return '<button class="btn ghost sm" data-a="ovclose" style="margin-top:12px;width:100%">Close</button>'; }
+function slider(k, label) { return '<div class="col" style="gap:2px"><div class="row"><span class="sp">' + label + '</span><b>' + Math.round(SND.S[k] * 100) + '%</b></div><input type="range" min="0" max="100" value="' + Math.round(SND.S[k] * 100) + '" data-sl="' + k + '"></div>'; }
+function tgl(k, label) { return '<div class="row"><span class="sp">' + label + '</span><div class="sw' + (SND.S[k] ? ' on' : '') + '" data-a="tg" data-v="' + k + '"></div></div>'; }
+var CONTACT = 'ucpstudio.1@gmail.com';
+function pbar(v, g) { return '<div class="bar" style="height:16px"><i style="width:' + Math.min(100, v / g * 100) + '%;transition:none;background:linear-gradient(90deg,#ffd23f,#ff9a1f)"></i></div>'; }
+var OV = {};
+OV.settings = function () { return sheet('<h2 class="c">Settings</h2><div class="col" style="margin-top:10px">' + tgl('on', 'Sound') + tgl('mOn', 'Music') + tgl('vOn', 'Voice announcer') + slider('master', 'Master volume') + slider('sfx', 'Sound effects') + slider('music', 'Music') + slider('voice', 'Voice') + '<div class="row"><span class="sp">Test voice</span><button class="btn sm" data-a="testv">Play</button></div><hr class="hr"><button class="btn ghost" data-a="ov" data-v="about">About UCP Studio</button><button class="btn ghost" data-a="ov" data-v="contact">Contact Us</button><button class="btn ghost" data-a="ov" data-v="gameabout">About Game</button><button class="btn red sm" data-a="resetpf">Reset my progress</button></div>' + xbtn()); };
+OV.about = function () { return sheet('<img src="logo.webp" class="lgsm"><h2 class="c" style="margin-top:6px">UCP Studio</h2><p class="c mute sm">Founder: Usman Rehan</p><p>UCP Studio is an independent game studio that makes simple, colourful games to play with friends and family. Mafia War is our party card game: talk, bluff, vote, and find out who is hiding in the dark.</p><p>We love hearing from players. Tell us what to fix or add next!</p><button class="btn" data-a="ov" data-v="contact" style="width:100%">Contact Us</button>' + xbtn()); };
+OV.contact = function () { return sheet('<h2 class="c">Contact Us</h2><p class="c mute">Questions, bugs or ideas? Write to us:</p><div class="panel c" style="font-size:19px;word-break:break-all;background:#1b0d4d">' + CONTACT + '</div><div class="row" style="margin-top:10px"><button class="btn sm sp" data-a="copymail">Copy email</button><a class="btn green sm sp" href="mailto:' + CONTACT + '?subject=Mafia%20War" style="text-decoration:none">Send email</a></div><p class="c mute sm" id="cmsg"></p>' + xbtn()); };
+OV.gameabout = function () { return sheet('<h2 class="c">Mafia War</h2><p class="c mute">Version 5.0 &middot; Developed by UCP Studio</p><p>A pass-and-play party game for 4 to 21 players with 22 characters, bots, extra powers and house rules.</p><p class="mute sm">&copy; UCP Studio. Founder: Usman Rehan.</p>' + xbtn()); };
+OV.privacy = function () { return sheet('<h2 class="c">Privacy Policy</h2><p>Mafia War does not collect, sell or share personal data. Your name, level, coins and settings are saved only on this device. The game shows no ads and needs no account.</p><p class="mute sm">Questions? ' + CONTACT + '</p>' + xbtn()); };
+OV.terms = function () { return sheet('<h2 class="c">Terms &amp; Conditions</h2><p>Mafia War is a game for fun. Coins and gems have no real-world value and cannot be bought or sold. By playing you agree to use the game fairly and kindly.</p><p class="mute sm">&copy; UCP Studio</p>' + xbtn()); };
+OV.language = function () { return sheet('<h2 class="c">Language</h2><div class="panel c" style="background:#1b0d4d">&#127468;&#127463; English <b style="color:var(--green)">&#10003;</b></div><p class="c mute">More languages are planned for a future update.</p>' + xbtn()); };
+OV.online = function () { return sheet('<h2 class="c">Online Rooms</h2><p class="c" style="font-size:50px;margin:6px">&#127760;</p><p class="c">Room List and online play with a share code are the next big update, so there are no online players to show yet. For now play on one phone with friends and bots.</p>' + xbtn()); };
+OV.events = function () { return sheet('<h2 class="c">Event Center</h2><p class="c" style="font-size:50px;margin:6px">&#127881;</p><p class="c">Special events are coming soon. Play daily quests and collect your daily reward in the meantime!</p>' + xbtn()); };
+OV.more = function () { return sheet('<h2 class="c">More Games</h2><p class="c" style="font-size:50px;margin:6px">&#127918;</p><p class="c">UCP Studio is working on more games. Stay tuned!</p>' + xbtn()); };
+OV.share = function () { return sheet('<h2 class="c">Share Game</h2><p class="c">Tell your friends about Mafia War!</p><div class="row"><button class="btn sm sp" data-a="doshare">Share</button><button class="btn ghost sm sp" data-a="copyshare">Copy text</button></div><p class="c mute sm" id="cmsg"></p>' + xbtn()); };
+OV.rules = function () {
+  var t = { mafia: [], city: [], special: [] }; ROLES.forEach(function (r) { t[r.team].push('<div class="lg">' + av(r.id) + '<div><span class="fd" style="font-size:17px">' + r.name + '</span> <span class="tag ' + r.team + '" style="font-size:11px">' + r.tag + '</span><div class="sm mute">' + r.desc + '</div></div></div>'); });
+  var xp = XPIDS.map(function (k) { var x = XPW[k]; return '<div class="lg"><img src="' + x.icon + '"><div><span class="fd" style="font-size:17px">' + x.name + '</span> <span class="tag special" style="font-size:11px">x1</span><div class="sm mute">' + x.desc + '</div></div></div>'; }).join('');
+  return sheet('<h2 class="c">How to Play</h2><div class="sm"><p><b>1.</b> Pass the phone. Each player secretly sees their card and uses its power right away.</p><p><b>2.</b> Checks (Detective, Profiler, Informer, Scan) show their result at once.</p><p><b>3.</b> Morning: see who was eliminated. Private news waits for you at your next turn.</p><p><b>4.</b> Talk until the timer ends, then everyone votes in secret. Most votes is out.</p><p><b>5.</b> The City wins when all Mafia are gone. The Mafia wins when they equal everyone else.</p></div><h3>Extra Powers</h3><div class="sm mute">Some players get one random extra power. Use it once, on any night.</div>' + xp + '<h3 style="color:var(--mafia)">Mafia Team</h3>' + t.mafia.join('') + '<h3 style="color:var(--city)">City Team</h3>' + t.city.join('') + '<h3 style="color:var(--special)">Special Team</h3>' + t.special.join('') + xbtn());
+};
+OV.quit = function () { return sheet('<h2 class="c">Quit game?</h2><p class="c mute">The current game will be lost.</p><div class="row"><button class="btn ghost sp" data-a="ovclose">Stay</button><button class="btn red sp" data-a="quit">Quit</button></div>'); };
+OV.profile = function () {
+  var wr = PF.games ? Math.round(PF.wins / PF.games * 100) : 0, ac = Object.keys(PF.ach).length;
+  var av2 = PF.owned.map(function (id) { return '<button class="tile' + (PF.avatar === id ? ' sel' : '') + '" style="background-image:url(' + RB[id].av + ')" data-a="setav" data-v="' + id + '"></button>'; }).join('');
+  return sheet('<h2 class="c">My Profile</h2><div class="col" style="margin-top:8px"><div class="c">' + av(PF.avatar, 'avbig') + '</div><input class="in" id="pname" maxlength="14" value="' + esc(PF.name) + '" placeholder="Your name"><div class="row"><b class="fd" style="color:var(--gold)">Lv.' + lvl() + '</b><div class="sp">' + pbar(PF.xp % 100, 100) + '</div><span class="sm">' + (PF.xp % 100) + '/100 XP</span></div><div class="stats"><div><b>' + PF.games + '</b>Games</div><div><b>' + PF.wins + '</b>Wins</div><div><b>' + wr + '%</b>Win rate</div><div><b>' + PF.coins + '</b>Coins</div><div><b>' + PF.gems + '</b>Gems</div><div><b>' + ac + '/' + ACH.length + '</b>Trophies</div></div><div class="sm mute">Choose your picture</div><div class="tiles" style="grid-template-columns:repeat(5,1fr)">' + av2 + '</div><button class="btn ghost sm" data-a="ov" data-v="shop">Get more pictures in the Shop</button><button class="btn green" data-a="savename">Save</button></div>' + xbtn());
+};
+OV.shop = function () {
+  var h = '<h2 class="c">Shop</h2><div class="row" style="justify-content:center;gap:14px">' + cur() + '</div><p class="c mute sm">Unlock new profile pictures. Earn coins by playing, quests and daily rewards.</p><div class="shopg">';
+  ROLES.forEach(function (r) {
+    var own = PF.owned.indexOf(r.id) >= 0, p = price(r.id), pc = p.gems ? '&#128142; ' + p.gems : '&#129689; ' + p.coins;
+    h += '<div class="sh"><img src="' + r.av + '"><b>' + r.name + '</b>' + (own ? (PF.avatar === r.id ? '<span class="tag city">In use</span>' : '<button class="btn sm ghost" data-a="setav" data-v="' + r.id + '">Use</button>') : '<button class="btn sm" data-a="buy" data-v="' + r.id + '">' + pc + '</button>') + '</div>';
+  });
+  return sheet(h + '</div>' + xbtn());
+};
+OV.quests = function () {
+  resetDay();
+  var h = '<h2 class="c">Daily Quests</h2><p class="c mute sm">New quests every day.</p><div class="col">';
+  QUESTS.forEach(function (q) { var v = Math.min(PF.q[q.key], q.goal), done = v >= q.goal, cl = PF.q.claimed[q.id]; h += '<div class="panel" style="padding:10px"><div class="row"><div class="sp"><b>' + q.name + '</b><div class="sm mute">&#129689; ' + q.coins + (q.gems ? ' &nbsp; &#128142; ' + q.gems : '') + '</div></div>' + (cl ? '<span class="tag city">Done</span>' : done ? '<button class="btn green sm" data-a="claimq" data-v="' + q.id + '">Claim</button>' : '<b>' + v + '/' + q.goal + '</b>') + '</div></div>'; });
+  return sheet(h + '</div>' + xbtn());
+};
+OV.ach = function () {
+  var h = '<h2 class="c">Achievements</h2><div class="col" style="margin-top:8px">';
+  ACH.forEach(function (a) { var v = Math.min(a.v(), a.goal), done = v >= a.goal, cl = PF.ach[a.id]; h += '<div class="panel" style="padding:10px"><div class="row"><span style="font-size:28px">&#127942;</span><div class="sp"><b>' + a.name + '</b><div class="sm mute">' + a.d + ' &middot; &#128142; ' + a.gems + '</div>' + pbar(v, a.goal) + '</div>' + (cl ? '<span class="tag city">Done</span>' : done ? '<button class="btn green sm" data-a="claima" data-v="' + a.id + '">Claim</button>' : '<b>' + v + '/' + a.goal + '</b>') + '</div></div>'; });
+  return sheet(h + '</div>' + xbtn());
+};
+OV.rewards = function () {
+  var d = dailyState(), h = '<h2 class="c">Daily Rewards</h2><p class="c mute sm">Come back every day. Missing a day restarts the week.</p><div class="dgrid">';
+  DAILY.forEach(function (c, i) { var got = i < d.day, nxt = d.ready && i === d.day % 7; h += '<div class="dday' + (got ? ' got' : '') + (nxt ? ' nxt' : '') + '"><div class="sm">Day ' + (i + 1) + '</div><div style="font-size:22px">' + (got ? '&#9989;' : i === 6 ? '&#128142;' : '&#129689;') + '</div><b>' + c + (i === 6 ? ' +10&#128142;' : '') + '</b></div>'; });
+  return sheet(h + '</div><button class="btn green" style="width:100%;margin-top:12px" data-a="claimd"' + (d.ready ? '' : ' disabled') + '>' + (d.ready ? 'Claim today\'s reward' : 'Come back tomorrow') + '</button>' + xbtn());
+};
+function cur() { return '<span class="pill"><b>&#129689;</b> ' + PF.coins + '</span><span class="pill"><b>&#128142;</b> ' + PF.gems + '</span>'; }
+function ovHTML(k) {
+  if (!k) return '';
+  if (k.indexOf('role:') === 0) { var r = RB[k.slice(5)]; return sheet('<div class="cardwrap" style="width:min(62vw,250px)"><img src="' + r.card + '" style="width:100%;border-radius:14px;box-shadow:0 0 30px rgba(255,210,63,.5)"></div><h2 class="c" style="margin-top:10px">' + r.name + ' <span class="tag ' + r.team + '">' + TEAMN[r.team] + '</span></h2><p class="c">' + r.desc + '</p>' + xbtn()); }
+  return OV[k] ? OV[k]() : '';
+}
+function showOv(k) { S.ov = k; $('#ov').innerHTML = k ? ovHTML(k) : ''; }
+function dropdown() {
+  var ing = ['menu', 'splash', 'setup', 'chars', 'rules'].indexOf(S.scr) < 0;
+  var b = function (a, v, ic, t, em) { return '<button data-a="' + a + '" data-v="' + v + '"><span>' + ic + '</span>' + t + (em ? '<em>' + em + '</em>' : '') + '</button>'; };
+  return '<div class="ov" data-a="ddclose" style="background:transparent"></div><div class="dd">' + b('ov', 'settings', '&#9881;', 'Settings') + b('tg', 'on', '&#128266;', 'Sound', SND.S.on ? 'ON' : 'OFF') + b('ov', 'language', '&#127760;', 'Language') + b('ov', 'rules', '&#128214;', 'Game Rules') + b('ov', 'contact', '&#9993;', 'Contact Us') + b('ov', 'gameabout', '&#8505;', 'About Game') + b('ov', 'about', '&#127917;', 'About UCP Studio') + b('ov', 'share', '&#128228;', 'Share Game') + b('ov', 'rewards', '&#127873;', 'Daily Rewards') + b('ov', 'privacy', '&#128274;', 'Privacy Policy') + b('ov', 'terms', '&#128220;', 'Terms') + (ing ? b('ov', 'quit', '&#128682;', 'Quit game') : '') + '</div>';
+}
+
+/* ===== UI part 2: menu, lobby, rules, render, events ===== */
+function tgBtn(on, a, v) { return '<div class="sw' + (on ? ' on' : '') + '" data-a="' + a + '" data-v="' + v + '"></div>'; }
+function hdr(left, right) { return '<div class="top">' + (left || '<span></span>') + (right || '') + '<button class="dots" data-a="dots" aria-label="Menu">&#8942;</button></div>'; }
+function back(a) { return '<button class="dots" data-a="' + (a || 'menu') + '" aria-label="Back">&#8592;</button>'; }
+function curbar() { return '<div class="cbar"><span class="pill" data-a="ov" data-v="shop"><b>&#129689;</b> ' + PF.coins + '<u>+</u></span><span class="pill" data-a="ov" data-v="shop"><b>&#128142;</b> ' + PF.gems + '<u>+</u></span><button class="ib" data-a="ov" data-v="rewards">&#127873;<small>Rewards</small>' + (dailyState().ready ? '<i class="rd">!</i>' : '') + '</button><button class="ib" data-a="ov" data-v="ach">&#127942;<small>Achievements</small>' + dot(achReady()) + '</button></div>'; }
+function SC_splash() {
+  return '<div class="scr c" style="justify-content:center;gap:14px" data-a="splashgo"><img class="logo" src="logo.webp" alt="Mafia War"><div class="fd" style="font-size:20px">Developed by UCP Studio</div><div class="mute sm">Founder: Usman Rehan</div><div class="bar" style="width:70%;margin:6px auto"><i id="ld"></i></div><div class="btn pulse" id="tapbtn" style="visibility:hidden;margin:0 auto">Tap to start</div></div>';
+}
+function side(ic, t, v, n) { return '<button class="sbtn" data-a="ov" data-v="' + v + '"><span>' + ic + '</span>' + t + (n ? dot(n) : '') + '</button>'; }
+function SC_menu() {
+  resetDay();
+  var h = '<div class="scr">' + hdr('<div class="prof" data-a="ov" data-v="profile">' + av(PF.avatar) + '<div><div class="fd">' + esc(PF.name) + '</div><div class="row" style="gap:6px"><span class="fd" style="color:var(--gold);font-size:14px">&#128081; Lv.' + lvl() + '</span><div class="xp"><i style="width:' + (PF.xp % 100) + '%"></i></div></div></div></div>');
+  h += curbar() + '<div class="mm"><div class="sidecol">' + side('&#9989;', 'Daily Quests', 'quests', questReady()) + side('&#128197;', 'Event Center', 'events', 0) + side('&#127978;', 'Shop', 'shop', 0) + '</div><div class="mmc"><img class="logo" src="logo.webp" alt="Mafia War"></div></div>';
+  h += '<img class="scene" src="scene.webp" alt=""><button class="btn big pulse startb" data-a="setup"><span>&#9654; GAME START</span><small style="font-size:13px;font-weight:700">Join the Mafia War!</small></button>';
+  h += '<div class="bnav"><button data-a="chars"><span>&#127917;</span>Characters</button><button data-a="ov" data-v="online"><span>&#128682;</span>Room List</button><button data-a="setup"><span>&#10133;</span>Create Room</button><button data-a="ov" data-v="more"><span>&#127918;</span>More Games</button></div><div class="c mute sm">Developed by UCP Studio &middot; Founder: Usman Rehan</div></div>';
+  return h;
+}
+function SC_chars() {
+  var h = '<div class="scr">' + hdr(back('menu')) + '<h1 class="big-title">Characters (' + ROLES.length + ')</h1>';
+  ['mafia', 'city', 'special'].forEach(function (t) {
+    var l = ROLES.filter(function (r) { return r.team === t; });
+    h += '<div class="panel" style="margin-top:14px"><div class="ttl" style="color:' + (t === 'mafia' ? '#ff8895' : t === 'city' ? '#8dbcff' : '#d2a6ff') + '">' + TEAMN[t] + ' Team (' + l.length + ')</div><div class="gl">' + l.map(function (r) { return '<button class="gc" data-a="ov" data-v="role:' + r.id + '"><div class="tile tm-' + t + '" style="background-image:url(' + r.av + ')"></div><b>' + r.name + '</b><small>' + r.tag + '</small></button>'; }).join('') + '</div></div>';
+  });
+  return h + '</div>';
+}
+/* ---------- lobby ("Create Room") ---------- */
+function totalP() { return CFG.humans + (CFG.botsOn ? CFG.bots : 0); }
+function selected(id) { return CFG.manual ? (CFG.counts[id] || 0) > 0 : CFG.pool.indexOf(id) >= 0; }
+function lobbyCheck() {
+  var N = totalP();
+  if (N < 4) return 'You need at least 4 players in total (add bots!).';
+  if (N > 22) return 'Maximum is 22 players in total.';
+  if (CFG.manual) {
+    var sum = 0, maf = 0; ROLES.forEach(function (r) { var c = CFG.counts[r.id] || 0; sum += c; if (r.team === 'mafia') maf += c; });
+    if (sum > N) return 'You picked ' + sum + ' characters but there are only ' + N + ' players.';
+    if (!maf) return 'Pick at least 1 Mafia team character.';
+    if (maf * 2 >= N) return 'The Mafia team must be less than half of the players.';
+  }
+  return '';
+}
+function SC_setup() {
+  var N = totalP(), err = lobbyCheck(), chosen = ROLES.filter(function (r) { return selected(r.id); }).length, h = '<div class="scr">';
+  h += hdr(back('menu') + '<div class="ttlp">Create Room</div>') + curbar();
+  h += '<div class="panel" style="margin-top:12px"><div class="ttl">Select Characters</div><div class="seg" style="margin-bottom:10px"><div class="opt' + (CFG.manual ? '' : ' on') + '" data-a="manual" data-v="0" style="font-size:15px">Auto balance</div><div class="opt' + (CFG.manual ? ' on' : '') + '" data-a="manual" data-v="1" style="font-size:15px">Choose amounts</div></div><div class="gl">';
+  ROLES.forEach(function (r) {
+    var on = selected(r.id), c = CFG.counts[r.id] || 0;
+    h += '<div class="gc"><button class="tile tm-' + r.team + (on ? ' sel' : ' off') + '" style="background-image:url(' + r.av + ')" data-a="pool" data-v="' + r.id + '"></button><b>' + r.name + '</b><small>' + r.tag + '</small>' + (CFG.manual && on ? '<div class="mq"><button data-a="cnt" data-v="' + r.id + ':-1">&minus;</button><span>' + c + '</span><button data-a="cnt" data-v="' + r.id + ':1">+</button></div>' : '') + '</div>';
+  });
+  h += '</div><div class="row" style="margin-top:12px;gap:8px"><button class="btn sm ghost sp" data-a="poolall">Select all</button><button class="btn sm ghost sp" data-a="poolnone">Deselect all</button></div>';
+  h += '<div class="c mute sm" style="margin-top:8px">' + (CFG.manual ? 'Each character will be used the amount you set. Empty seats become Civilians.' : 'Roles are picked for you from the characters you selected.') + '</div></div>';
+  h += '<div class="panel" style="margin-top:12px"><div class="ttl">Number of Players</div><div class="chips">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<button class="chip' + (CFG.humans === n ? ' on' : '') + '" data-a="humset" data-v="' + n + '">&#128101; ' + n + (n === 1 ? ' Player' : ' Players') + '</button>'; }).join('') + '</div><div class="stp" style="margin-top:10px"><button data-a="hum" data-v="-1">&minus;</button><b>' + CFG.humans + '</b><button data-a="hum" data-v="1">+</button></div><button class="btn sm ghost" style="width:100%;margin-top:10px" data-a="names">&#9998; Player names ' + (S.namesOpen ? '&#9650;' : '&#9660;') + '</button>';
+  if (S.namesOpen) { h += '<div class="col" style="gap:6px;margin-top:8px">'; for (var i = 0; i < CFG.humans; i++) h += '<input class="in" data-nm="' + i + '" maxlength="14" placeholder="Player ' + (i + 1) + '" value="' + esc(CFG.names[i] || '') + '">'; h += '</div>'; }
+  h += '</div><div class="panel" style="margin-top:12px"><div class="row"><span style="font-size:40px">&#129302;</span><b class="fd" style="font-size:22px;flex:none">Bots</b><div class="seg sp"><div class="opt' + (CFG.botsOn ? '' : ' on') + '" data-a="boton" data-v="0">Off</div><div class="opt' + (CFG.botsOn ? ' on' : '') + '" data-a="boton" data-v="1">On &#10003;</div></div></div>';
+  if (CFG.botsOn) h += '<div class="row" style="margin-top:12px"><span style="font-size:40px">&#129302;</span><b class="fd" style="flex:none;line-height:1.1">Bots<br>Quantity</b><div class="chips sp" style="grid-template-columns:repeat(5,1fr)">' + [1, 2, 3, 4, 5].map(function (n) { return '<button class="chip' + (CFG.bots === n ? ' on' : '') + '" data-a="botset" data-v="' + n + '">' + n + '</button>'; }).join('') + '</div></div><div class="stp" style="margin-top:8px"><button data-a="bot" data-v="-1">&minus;</button><b>' + CFG.bots + '</b><button data-a="bot" data-v="1">+</button></div>';
+  h += '</div><div class="sumrow"><div class="panel sum"><img src="scene.webp" alt=""><div><div class="fd" style="color:var(--gold);font-size:20px">Room Summary</div><div class="sm">&#128101; Players: <b>' + CFG.humans + '</b></div><div class="sm">&#129302; Bots: <b>' + (CFG.botsOn ? 'On (' + CFG.bots + ')' : 'Off') + '</b></div><div class="sm">&#127917; Characters: <b>' + (chosen === ROLES.length ? 'All' : chosen) + '</b></div><div class="sm">Total: <b>' + N + '</b></div></div></div><button class="btn green startg" data-a="start"' + (err ? ' disabled' : '') + '>&#9654;<span>Start<br>Game</span></button></div>';
+  if (err) h += '<div class="c" style="color:#ff9aa5">' + err + '</div>';
+  h += '<div class="row"><button class="btn ghost sp" data-a="ov" data-v="settings">&#9881; Settings</button><button class="btn ghost sp" data-a="rules">&#128221; Game Rules</button></div></div>';
+  return h;
+}
+/* ---------- game rules screen ---------- */
+function rrow(t, sub, on, v) { return '<div class="row"><div class="sp"><b>' + t + '</b>' + (sub ? '<div class="sm mute">' + sub + '</div>' : '') + '</div>' + tgBtn(on, 'rt', v) + '</div>'; }
+function SC_rules() {
+  var R = CFG.rules, h = '<div class="scr">' + hdr(back('setup') + '<div class="ttlp">Game Rules</div>');
+  h += '<div class="panel" style="margin-top:12px"><div class="ttl">Elimination &amp; Voting</div><div class="col">' + rrow('Show role after elimination', 'When someone is out, everyone sees their character.', R.reveal, 'reveal') + rrow('Show Mafia left after vote', 'After each vote say if Mafia are still in the game.', R.showMafia, 'showMafia') + (R.showMafia ? rrow('Show how many Mafia are left', 'Off = only say "still in the game".', R.showCount, 'showCount') : '') + '<div class="row"><span class="sp"><b>If the vote is tied</b></span><div class="seg" style="flex:none"><div class="opt' + (R.tie === 'none' ? ' on' : '') + '" data-a="rtie" data-v="none" style="font-size:14px">Nobody out</div><div class="opt' + (R.tie === 'random' ? ' on' : '') + '" data-a="rtie" data-v="random" style="font-size:14px">Random</div></div></div></div></div>';
+  h += '<div class="panel" style="margin-top:12px"><div class="ttl">Characters</div><div class="col">' + rrow('Doctor can save himself', 'Off = the Doctor must protect someone else.', R.docSelf, 'docSelf') + '<div class="sm mute">Game Changer: can use the power only <b>once</b> per game.<br>Witch: once per game, you choose to kill or revive, then pick a player.</div></div></div>';
+  h += '<div class="panel" style="margin-top:12px"><div class="ttl">Extra Powers</div><div class="col">' + rrow('Random extra powers', 'Some players get one random power to use once, any night.', R.xpOn, 'xpOn');
+  if (R.xpOn) { XPIDS.forEach(function (k) { var x = XPW[k]; h += '<div class="row"><img src="' + x.icon + '" class="xi"><div class="sp"><b>' + x.name + '</b><div class="sm mute">' + x.desc + '</div></div>' + tgBtn(R.xp[k], 'rxp', k) + '</div>'; }); h += '<div class="row"><span class="sp"><b>How many players get one</b></span><div class="seg" style="flex:none">' + [25, 50, 100].map(function (c) { return '<div class="opt' + (R.xpChance === c ? ' on' : '') + '" data-a="rch" data-v="' + c + '" style="font-size:14px">' + (c === 100 ? 'All' : c + '%') + '</div>'; }).join('') + '</div></div>'; }
+  h += '</div></div><div class="panel" style="margin-top:12px"><div class="ttl">Discussion Time</div><div class="seg">' + [60, 120, 180, 300].map(function (s) { return '<div class="opt' + (R.timer === s ? ' on' : '') + '" data-a="tmr" data-v="' + s + '">' + (s / 60) + ' min</div>'; }).join('') + '</div></div>';
+  h += '<div class="panel" style="margin-top:12px"><div class="ttl">House Rules</div><div class="sm mute" style="margin-bottom:8px">Write your own rules. They are shown to everyone during the day as a reminder. (The game cannot enforce them itself.)</div><div class="col">';
+  R.house.forEach(function (r, i) { h += '<div class="row"><div class="sp">' + esc(r.t) + '</div>' + tgBtn(r.on, 'hron', i) + '<button class="xb" data-a="hrdel" data-v="' + i + '">&#10005;</button></div>'; });
+  if (!R.house.length) h += '<div class="c mute sm">No house rules yet.</div>';
+  h += '<div class="row"><input class="in" id="hrt" maxlength="80" placeholder="Example: No talking in the first minute"><button class="btn sm" data-a="hradd">Add</button></div></div></div><button class="btn green big" data-a="setup">Done</button></div>';
+  return h;
+}
+/* ---------- render + events ---------- */
+var SCREENS = { splash: SC_splash, menu: SC_menu, chars: SC_chars, setup: SC_setup, rules: SC_rules };
+function render() {
+  var f = SCREENS[S.scr]; if (!f) return; document.body.setAttribute('data-scr', S.scr);
+  var st = $('#app').scrollTop; $('#app').innerHTML = f(); if (S.keepScroll) $('#app').scrollTop = st; S.keepScroll = false;
+  $('#ov').innerHTML = S.menu ? dropdown() : S.ov ? ovHTML(S.ov) : '';
+  if (S.post) { var p = S.post; S.post = null; p(); }
+}
+function go(scr, ph) { S.scr = scr; if (ph) setPhase(ph); $('#app').scrollTop = 0; render(); }
+function toMenu() { if (S.tm) clearInterval(S.tm); S.G = null; setPhase('night'); SND.level(1); go('menu'); }
+function keep() { S.keepScroll = 1; render(); }
+function reward(c, g, x) {
+  var l0 = lvl(); PF.coins += c; PF.gems += g; PF.xp += x; saveAll();
+  if (lvl() > l0) { SND.sfx('level'); toast('Level up! Level ' + lvl()); }
+}
+function A(a, v, el) {
+  if (a !== 'tg' && a !== 'pool' && a !== 'cnt') SND.sfx('click');
+  var R = CFG.rules;
+  switch (a) {
+    case 'splashgo': if (!S.ready) return; SND.init(); SND.sfx('reveal'); go('menu'); break;
+    case 'menu': go('menu'); break;
+    case 'chars': go('chars'); break;
+    case 'setup': go('setup'); break;
+    case 'rules': go('rules'); break;
+    case 'dots': S.menu = !S.menu; render(); break;
+    case 'ddclose': S.menu = false; render(); break;
+    case 'ov': S.menu = false; S.ov = v; render(); break;
+    case 'ovclose': S.ov = null; render(); break;
+    case 'tg': SND.S[v] = !SND.S[v]; SND.save(); SND.vol(); if (v === 'mOn' || v === 'on') SND.music(SND.S.on && SND.S.mOn); SND.sfx('tap'); keep(); break;
+    case 'testv': SND.say('Player 1, it is your turn. Take the phone.'); break;
+    case 'copymail': try { navigator.clipboard.writeText(CONTACT); $('#cmsg').textContent = 'Email copied!'; } catch (e) { $('#cmsg').textContent = CONTACT; } break;
+    case 'doshare': try { navigator.share({ title: 'Mafia War', text: 'Play Mafia War, the party card game by UCP Studio!' }).catch(function () {}); } catch (e) { $('#cmsg').textContent = 'Sharing is not available here. Use Copy text.'; } break;
+    case 'copyshare': try { navigator.clipboard.writeText('Play Mafia War, the party card game by UCP Studio!'); $('#cmsg').textContent = 'Copied!'; } catch (e) { $('#cmsg').textContent = 'Copy not available.'; } break;
+    case 'savename': PF.name = (($('#pname').value || '').trim() || 'Player').slice(0, 14); saveAll(); S.ov = null; toast('Profile saved'); render(); break;
+    case 'resetpf': if (confirmReset) { PF.xp = 0; PF.games = 0; PF.wins = 0; PF.winsM = 0; PF.winsC = 0; PF.botGames = 0; PF.ach = {}; saveAll(); S.ov = null; toast('Progress reset'); render(); } break;
+    case 'setav': var nn = $('#pname'); if (nn) PF.name = ((nn.value || '').trim() || 'Player').slice(0, 14); PF.avatar = v; saveAll(); SND.sfx('tap'); S.ov = S.ov; render(); break;
+    case 'buy': var p = price(v); if (p.gems ? PF.gems >= p.gems : PF.coins >= p.coins) { if (p.gems) PF.gems -= p.gems; else PF.coins -= p.coins; PF.owned.push(v); PF.avatar = v; saveAll(); SND.sfx('coin'); toast(RB[v].name + ' unlocked!'); render(); } else { SND.sfx('error'); toast('Not enough ' + (p.gems ? 'gems' : 'coins')); } break;
+    case 'claimq': var q = QUESTS.filter(function (x) { return x.id === v; })[0]; PF.q.claimed[v] = 1; SND.sfx('coin'); reward(q.coins, q.gems, 10); render(); break;
+    case 'claima': var ac = ACH.filter(function (x) { return x.id === v; })[0]; PF.ach[v] = 1; SND.sfx('coin'); reward(0, ac.gems, 20); render(); break;
+    case 'claimd': var d = dailyState(); if (d.ready) { var day = d.day % 7; PF.daily = { last: TODAY(), streak: d.day + 1 }; SND.sfx('coin'); reward(DAILY[day], day === 6 ? 10 : 0, 5); toast('+' + DAILY[day] + ' coins'); render(); } break;
+    case 'pool':
+      if (CFG.manual) { CFG.counts[v] = (CFG.counts[v] || 0) > 0 ? 0 : 1; } else { var i = CFG.pool.indexOf(v); if (i >= 0) { if (CFG.pool.length > 1) CFG.pool.splice(i, 1); } else CFG.pool.push(v); }
+      SND.sfx('tap'); saveAll(); keep(); break;
+    case 'cnt': var pr = v.split(':'), cap = (pr[0] === 'mafia' || pr[0] === 'civilian') ? 10 : 5; CFG.counts[pr[0]] = Math.max(0, Math.min(cap, (CFG.counts[pr[0]] || 0) + (+pr[1]))); SND.sfx('tap'); saveAll(); keep(); break;
+    case 'manual': CFG.manual = v === '1'; if (CFG.manual && !Object.keys(CFG.counts).some(function (k) { return CFG.counts[k] > 0; })) { var t0 = totalP(); E.compose(t0, CFG.pool, Math.random).forEach(function (id) { CFG.counts[id] = (CFG.counts[id] || 0) + 1; }); } saveAll(); keep(); break;
+    case 'poolall': if (CFG.manual) ROLES.forEach(function (r) { if (!CFG.counts[r.id]) CFG.counts[r.id] = 1; }); else CFG.pool = ALLIDS.slice(); saveAll(); keep(); break;
+    case 'poolnone': if (CFG.manual) CFG.counts = {}; else CFG.pool = ['mafia', 'civilian', 'detective']; saveAll(); keep(); break;
+    case 'humset': CFG.humans = +v; saveAll(); keep(); break;
+    case 'hum': CFG.humans = Math.max(1, Math.min(22, CFG.humans + (+v))); saveAll(); keep(); break;
+    case 'names': S.namesOpen = !S.namesOpen; keep(); break;
+    case 'boton': CFG.botsOn = v === '1'; saveAll(); keep(); break;
+    case 'botset': CFG.bots = +v; saveAll(); keep(); break;
+    case 'bot': CFG.bots = Math.max(1, Math.min(20, CFG.bots + (+v))); saveAll(); keep(); break;
+    case 'rt': R[v] = !R[v]; saveAll(); keep(); break;
+    case 'rxp': R.xp[v] = !R.xp[v]; saveAll(); keep(); break;
+    case 'rch': R.xpChance = +v; saveAll(); keep(); break;
+    case 'rtie': R.tie = v; saveAll(); keep(); break;
+    case 'tmr': R.timer = +v; saveAll(); keep(); break;
+    case 'hradd': var t = ($('#hrt').value || '').trim(); if (t) { R.house.push({ t: t.slice(0, 80), on: true }); saveAll(); keep(); } break;
+    case 'hron': R.house[+v].on = !R.house[+v].on; saveAll(); keep(); break;
+    case 'hrdel': R.house.splice(+v, 1); saveAll(); keep(); break;
+    case 'quit': S.ov = null; S.menu = false; toMenu(); break;
+    default: if (window.GAMEACT) GAMEACT(a, v, el);
+  }
+}
+var confirmReset = true;
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-a]'); if (!el) return;
+  if (el.classList.contains('ov') && e.target.closest('[data-stop]')) return;
+  if (el.tagName === 'A') { SND.sfx('click'); return; }
+  A(el.getAttribute('data-a'), el.getAttribute('data-v'), el);
+});
+document.addEventListener('input', function (e) {
+  var t = e.target;
+  if (t.hasAttribute('data-sl')) { var k = t.getAttribute('data-sl'); SND.S[k] = t.value / 100; SND.save(); SND.vol(); t.parentNode.querySelector('b').textContent = t.value + '%'; if (k === 'sfx' || k === 'master') SND.sfx('tap'); }
+  if (t.hasAttribute('data-nm')) { CFG.names[+t.getAttribute('data-nm')] = t.value; saveAll(); }
+});
+function boot() {
+  $('#bg').innerHTML = '<div class="bgi"></div><div class="tint"></div><div class="stars"></div>';
+  setPhase('night'); render();
+  var w = 0, ld = setInterval(function () { w += 8; var b = $('#ld'); if (b) b.style.width = Math.min(100, w) + '%'; if (w >= 100) { clearInterval(ld); S.ready = 1; var t = $('#tapbtn'); if (t) t.style.visibility = 'visible'; } }, 120);
+}
+
+/* ===== UI part 3: the game flow ===== */
+function pav(p, small) { var h = (p.id * 67 + 200) % 360; return p.bot ? '<div class="pa' + (small ? ' s' : '') + '" style="background:#4b3bb0">&#129302;</div>' : '<div class="pa' + (small ? ' s' : '') + '" style="background:linear-gradient(145deg,hsl(' + h + ',65%,52%),hsl(' + (h + 40) + ',60%,32%))">' + esc(p.name.charAt(0).toUpperCase()) + '</div>'; }
+function curP() { return S.G.players[S.seq[S.si]]; }
+function humans(alive) { return S.G.players.filter(function (p) { return !p.bot && (!alive || p.alive); }).map(function (p) { return p.id; }); }
+function R_() { return CFG.rules; }
+function startGame() {
+  var nH = CFG.humans, nB = CFG.botsOn ? CFG.bots : 0, N = nH + nB, names = [], bots = [], bn = E.shuffle(BOTN, Math.random), i, R = R_();
+  for (i = 0; i < nH; i++) { names.push((CFG.names[i] || '').trim().slice(0, 14) || (i === 0 && PF.name !== 'Player' ? PF.name : 'Player ' + (i + 1))); bots.push(false); }
+  for (i = 0; i < nB; i++) { names.push('Bot ' + bn[i % bn.length]); bots.push(true); }
+  var roles = CFG.manual ? E.composeManual(N, CFG.counts, Math.random) : E.compose(N, CFG.pool, Math.random);
+  var xl = XPIDS.filter(function (k) { return R.xp[k]; });
+  S.G = E.newGame({ roles: roles, names: names, bots: bots, cfg: { tie: R.tie, docSelf: R.docSelf, xpOn: R.xpOn && xl.length > 0, xpList: xl, xpChance: R.xpChance } });
+  E.startNight(S.G); S.mode = 'reveal'; S.seq = humans(true); S.si = 0; S.sel = []; S.counted = false; S.rw = null; setPhase('night'); SND.level(.5); sweep('\uD83C\uDF19'); SND.sfx('night'); nextTurn();
+}
+function nextTurn() {
+  if (S.tm) { clearInterval(S.tm); S.tm = null; }
+  if (S.si >= S.seq.length) return (S.mode === 'night' || S.mode === 'reveal') ? finishNight() : finishVote();
+  S.sel = []; S.wmode = null; S.xmsg = ''; S.xsel = []; go('pass');
+}
+var PASSTXT = { reveal: ['First Night', 'Look at your secret card and use its power.', 'it is your turn. Take the phone and look at your secret card.'], night: ['Night', 'Use your night power in secret.', 'it is your turn. Use your night power.'], vote: ['Voting', 'Cast your secret vote.', 'it is time to vote.'] };
+function SC_pass() {
+  var p = curP(), t = PASSTXT[S.mode]; S.post = function () { SND.sfx('pass'); SND.say(p.name + ', ' + t[2]); };
+  return '<div class="scr" style="justify-content:center">' + hdr('<span class="tag special" style="background:#3d2294">' + t[0] + (S.mode === 'night' ? ' ' + S.G.night : '') + '</span>') + '<div class="sp col" style="justify-content:center;gap:14px"><div class="hand">&#128241;</div><div class="big-title">Pass the phone to</div><div class="pn">' + esc(p.name) + '</div><div class="hint">' + t[1] + '<br>Nobody else should look!</div></div><button class="btn big green pulse" data-a="passgo">I am ' + esc(p.name) + '</button></div>';
+}
+function mateLine(p) { var m = E.mates(S.G, p); return m.length ? '<div class="news"><div class="sm mute">Your Mafia team:</div>' + m.map(function (q) { return '<div class="lg" style="margin:4px 0">' + pav(q, 1) + '<div><b>' + esc(q.name) + '</b><div class="sm mute">' + RB[q.role].name + '</div></div></div>'; }).join('') + '</div>' : ''; }
+function xpInfo(p) { if (!p.xp || p.xpUsed) return ''; var x = XPW[p.xp]; return '<div class="news xpn"><img src="' + x.icon + '"><div><b>Extra power: ' + x.name + ' (x1)</b><div class="sm mute">' + x.desc + ' Use it on any night.</div></div></div>'; }
+function SC_rcard() {
+  var p = curP(), r = RB[p.role], extra = '';
+  if (p.side === 'mafia') extra += mateLine(p);
+  if (p.role === 'executioner') extra += '<div class="news">Your secret target: <b style="color:var(--gold)">' + esc(S.G.players[p.exTarget].name) + '</b><div class="sm mute">Get the town to vote them out!</div></div>';
+  extra += xpInfo(p);
+  return '<div class="scr">' + hdr('<span class="tag special" style="background:#3d2294">' + esc(p.name) + '</span>') + '<div class="sp col" style="justify-content:center;gap:12px"><div class="hint" id="rh">Tap the card to flip it</div><div class="cardwrap"><div class="card3d" id="cd" data-a="flipcard"><div class="back"><img src="logo.webp"><b class="fd" style="font-size:22px;color:var(--gold)">SECRET</b></div><div class="front"><img src="' + r.card + '"></div></div></div><div id="rinfo" style="visibility:hidden"><div class="c"><span class="tag ' + r.team + '">' + TEAMN[r.team] + ' Team</span> <b class="fd" style="font-size:24px">' + r.name + '</b></div><p class="c" style="margin:6px 0">' + r.desc + '</p>' + extra + '</div></div><button class="btn big" id="rcont" data-a="rcont" style="visibility:hidden">Continue</button></div>';
+}
+function newsBox(p) { return p.inbox.length ? '<div class="panel nb"><div class="ttl" style="font-size:16px">&#128236; Private News</div>' + p.inbox.map(function (m) { return '<div style="margin:4px 0">&#128273; ' + esc(m) + '</div>'; }).join('') + '</div>' : ''; }
+function xpBox(p) {
+  if (p.xp && !p.xpUsed) { var x = XPW[p.xp]; return '<button class="xpbox" data-a="xpopen"><img src="' + x.icon + '"><div><b>Extra power: ' + x.name + ' (x1)</b><div class="sm">' + x.desc + '</div></div><span class="btn sm">Use</span></button>'; }
+  return S.xmsg ? '<div class="news">&#11088; ' + esc(S.xmsg) + '</div>' : '';
+}
+function grid(cands, act, selArr) { var h = '<div class="pgrid">'; cands.forEach(function (id) { var q = S.G.players[id], n = selArr.indexOf(id); h += '<button class="pc' + (n >= 0 ? ' sel' : '') + (q.bot ? ' bot' : '') + '" data-a="' + act + '" data-v="' + id + '" data-n="' + (selArr.length > 1 || act === 'pick' ? n + 1 : '&#10003;') + '">' + pav(q) + '<span class="nm">' + esc(q.name) + '</span></button>'; }); return h + '</div>'; }
+function SC_nact() {
+  var G = S.G, p = curP(), r = RB[p.role], sp = E.spec(G, p), h = '<div class="scr">' + hdr('<div class="dl">' + av(p.role) + '<div><b class="fd">' + esc(p.name) + '</b><div class="sm mute">' + r.name + '</div></div></div>');
+  h += '<div class="sp col" style="gap:12px">' + newsBox(p);
+  if (sp && sp.mode === 'witch') {
+    if (!S.wmode) return h + '<div class="panel c"><div class="fd" style="font-size:22px">Use your magic?</div><div class="sm mute">Only once in the whole game. Kill someone OR bring someone back.</div></div><button class="btn red big" data-a="wmode" data-v="kill">&#9760;&#65039; Kill a player</button>' + (sp.dead.length ? '<button class="btn green big" data-a="wmode" data-v="rev">&#10024; Revive a player</button>' : '<div class="c mute sm">Nobody is out yet, so you cannot revive.</div>') + xpBox(p) + '<div class="sp"></div><button class="btn ghost" data-a="sleepgo">Save my magic for later</button></div></div>';
+    var kill = S.wmode === 'kill', cands = kill ? sp.cands : sp.dead;
+    return h + '<div class="panel c"><div class="fd" style="font-size:20px">' + (kill ? 'Who do you kill?' : 'Who do you revive?') + '</div></div>' + grid(cands, 'pick', S.sel) + xpBox(p) + '<div class="sp"></div><button class="btn big green" data-a="confirm"' + (S.sel.length === 1 ? '' : ' disabled') + '>Confirm</button><button class="btn ghost sm" data-a="wmode" data-v="back">Change my choice</button></div></div>';
+  }
+  if (!sp || (sp.mode !== 'target' && sp.mode !== 'two')) {
+    return h + '<div class="sp col" style="justify-content:center;gap:12px"><div class="hand">&#128564;</div><div class="big-title">' + (sp && sp.note ? sp.note : 'No power tonight') + '</div><div class="hint">' + (sp ? '' : 'You have no night power. Close your eyes and sleep.') + '</div></div>' + xpBox(p) + '<button class="btn big" data-a="sleepgo">Done</button></div></div>';
+  }
+  var need = sp.mode === 'two' ? 2 : 1, a = sp.a, mt = (a.k === 'mvote' || (a.k === 'attack' && p.side === 'mafia') || a.k === 'poison' || a.k === 'backup');
+  h += '<div class="panel c"><div class="fd" style="font-size:20px">' + a.t + '</div>' + (mt ? '<div class="sm mute" style="margin-top:4px">Mafia: ' + (E.mates(G, p).map(function (q) { return esc(q.name); }).join(', ') || 'none') + '</div>' : '') + '</div>' + grid(sp.cands, 'pick', S.sel) + xpBox(p);
+  return h + '<div class="sp"></div><button class="btn big green" data-a="confirm"' + (S.sel.length === need ? '' : ' disabled') + '>' + (need === 2 ? 'Confirm (' + S.sel.length + '/2)' : 'Confirm') + '</button><button class="btn ghost sm" data-a="sleepgo">Do nothing tonight</button></div></div>';
+}
+function SC_xpower() {
+  var G = S.G, p = curP(), x = XPW[p.xp], h = '<div class="scr">' + hdr(back('xpback') + '<span class="tag special" style="background:#3d2294">' + esc(p.name) + '</span>') + '<div class="sp col" style="gap:12px;align-items:center"><img src="' + x.icon + '" class="xbig"><h1 class="big-title">' + x.name + '</h1><p class="c">' + x.desc + '</p>';
+  if (x.pick) {
+    var c = G.players.filter(function (q) { return q.alive && (p.xp === 'shield' || q.id !== p.id); }).map(function (q) { return q.id; });
+    h += '<div class="hint">' + (p.xp === 'shield' ? 'Choose who to protect (you can choose yourself).' : 'Choose who to scan.') + '</div><div style="width:100%">' + grid(c, 'xpick', S.xsel) + '</div>';
+  } else h += '<div class="hint">It protects only you, tonight.</div>';
+  return h + '<div class="sp"></div><button class="btn big green" data-a="xpuse"' + (x.pick && !S.xsel.length ? ' disabled' : '') + '>Use ' + x.name + '</button></div></div>';
+}
+function SC_ires() { return '<div class="scr" style="justify-content:center"><div class="sp col" style="justify-content:center;gap:16px"><div class="hand" style="animation:float 2s infinite">&#128269;</div><div class="big-title">Result</div><div class="banner" style="font-size:26px">' + esc(S.imsg) + '</div><div class="hint">Only you can see this. Remember it!</div></div><button class="btn big green" data-a="icont">Continue</button></div>'; }
+function finishNight() {
+  var G = S.G; G.players.forEach(function (p) { if (p.alive && p.bot) { E.botExtra(G, p); var a = E.botNight(G, p); if (a) E.submit(G, p, a); } });
+  S.res = E.resolveNight(G); setPhase('day'); sweep('\u2600\uFE0F'); SND.sfx('day'); go('morning');
+}
+function roleLine(p) { var r = RB[p.role]; return CFG.rules.reveal ? 'They were the <b>' + r.name + '</b> <span class="tag ' + r.team + '" style="font-size:11px">' + TEAMN[r.team] + '</span>' : '<span class="mute">Their character stays secret.</span>'; }
+function deadImg(p, st) { return CFG.rules.reveal ? '<img src="' + RB[p.role].av + '" ' + st + '>' : '<div class="pa" style="' + st.replace(/^style="|"$/g, '') + ';background:#333;border:3px solid var(--red);border-radius:18px;font-size:44px">?</div>'; }
+function SC_morning() {
+  var G = S.G, d = S.res.deaths, names = d.map(function (x) { return G.players[x.id].name; }), h = '<div class="scr">' + hdr('<span class="tag special" style="background:#3d2294">Morning ' + G.night + '</span>') + '<h1 class="big-title">&#9728;&#65039; Good Morning!</h1><div class="sp col" style="gap:10px">';
+  if (!d.length) h += '<div class="panel c" style="padding:26px"><div style="font-size:60px">&#128516;</div><div class="big-title">Nobody was eliminated tonight!</div></div>';
+  d.forEach(function (x, i) { var p = G.players[x.id]; h += '<div class="panel" style="animation:pop .6s ' + (i * .4) + 's both"><div class="row"><div class="dimg">' + (CFG.rules.reveal ? '<img src="' + RB[p.role].av + '">' : '<div class="pa" style="background:#333;font-size:44px">?</div>') + '</div><div><b class="fd" style="font-size:24px">' + esc(p.name) + '</b><div style="color:#ff9aa5">was eliminated!</div><div class="sm">' + roleLine(p) + '</div>' + (x.cause === 'love' ? '<div class="sm mute">&#10084;&#65039; Linked by Cupid</div>' : x.cause === 'guard' ? '<div class="sm mute">&#128737; Took the hit as Bodyguard</div>' : x.cause === 'grandma' ? '<div class="sm mute">Attacked Grandma!</div>' : x.cause === 'counter' ? '<div class="sm mute">Caught by a Counter power</div>' : '') + '</div></div></div>'; });
+  S.res.news.forEach(function (n) { h += '<div class="news">&#128240; ' + esc(n) + '</div>'; });
+  h += '</div><div class="hint">' + E.alive(G).length + ' players still alive</div><button class="btn big pulse" data-a="morncont">' + (G.over ? 'See result' : 'Continue') + '</button></div>';
+  S.post = function () { if (d.length) { SND.sfx('kill'); flash('rgba(255,40,60,.35)'); } else SND.sfx('heal'); SND.say('Good morning. ' + (d.length ? names.join(' and ') + (d.length > 1 ? ' were' : ' was') + ' eliminated.' : 'Nobody was eliminated tonight.')); };
+  return h;
+}
+function startDay() {
+  if (!humans(true).length) return autoFinish();
+  setPhase('day'); S.timerEnd = Date.now() + R_().timer * 1000; if (S.tm) clearInterval(S.tm); S.lastSec = -1; S.tm = setInterval(tick, 250); go('day');
+}
+function fmt(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function tick() {
+  var T = R_().timer, s = Math.max(0, Math.ceil((S.timerEnd - Date.now()) / 1000)), t = $('#tt'), rg = $('#rg');
+  if (t) t.textContent = fmt(s); if (rg) rg.style.strokeDashoffset = 528 * (1 - s / T);
+  if (s !== S.lastSec) { S.lastSec = s; if (s <= 10 && s > 0) SND.sfx(s <= 5 ? 'warn' : 'tick'); }
+  if (s <= 0) { clearInterval(S.tm); S.tm = null; startVote(); }
+}
+function SC_day() {
+  var G = S.G, al = E.alive(G), hr = R_().house.filter(function (r) { return r.on; });
+  S.post = function () { tick(); };
+  return '<div class="scr">' + hdr('<span class="tag special" style="background:#3d2294">Day ' + (G.day + 1) + '</span>') + '<h1 class="big-title">Discuss and find the Mafia!</h1><div class="ring"><svg width="190" height="190"><circle cx="95" cy="95" r="84" fill="none" stroke="#2a1578" stroke-width="14"/><circle id="rg" cx="95" cy="95" r="84" fill="none" stroke="#ffd23f" stroke-width="14" stroke-linecap="round" stroke-dasharray="528" stroke-dashoffset="0"/></svg><b id="tt">' + fmt(R_().timer) + '</b></div><div class="panel"><div class="ttl">Alive (' + al.length + ')</div><div class="mini">' + G.players.map(function (p) { return '<div class="m' + (p.alive ? '' : ' x') + '"><div>' + (p.alive ? pav(p) : (CFG.rules.reveal ? '<img src="' + RB[p.role].av + '" style="width:100%;height:100%;object-fit:cover">' : '<div class="pa" style="background:#333">?</div>')) + '</div>' + esc(p.name) + '</div>'; }).join('') + '</div></div>' + (hr.length ? '<div class="news"><b>House rules</b>' + hr.map(function (r) { return '<div class="sm">&bull; ' + esc(r.t) + '</div>'; }).join('') + '</div>' : '') + '<div class="sp"></div><button class="btn big green" data-a="startvote">Start Voting Now</button></div>';
+}
+function startVote() { if (S.tm) { clearInterval(S.tm); S.tm = null; } S.votes = {}; S.mode = 'vote'; S.seq = humans(true); S.si = 0; if (!S.seq.length) return finishVote(); SND.sfx('vote'); nextTurn(); }
+function SC_vact() {
+  var p = curP(), G = S.G, c = G.players.filter(function (q) { return q.alive && q.id !== p.id; }).map(function (q) { return q.id; });
+  return '<div class="scr">' + hdr('<span class="tag special" style="background:#3d2294">' + esc(p.name) + ' is voting</span>') + newsBox(p) + '<div class="panel c"><div class="fd" style="font-size:22px">Who should be voted out?</div><div class="sm mute">Your vote is secret.</div></div>' + grid(c, 'pick1', S.sel) + '<div class="sp"></div><button class="btn big red" data-a="vconfirm"' + (S.sel.length ? '' : ' disabled') + '>Vote Out</button><button class="btn ghost sm" data-a="vskip">Skip vote</button></div>';
+}
+function finishVote() { var G = S.G; G.players.forEach(function (p) { if (p.alive && p.bot) S.votes[p.id] = E.botVote(G, p); }); S.vres = E.applyVote(G, S.votes); go('vres'); }
+function mafiaLeft(G) { var n = E.alive(G).filter(function (p) { return p.side === 'mafia'; }).length, R = R_(); return { n: n, text: n ? (R.showCount ? n + ' Mafia ' + (n === 1 ? 'is' : 'are') + ' still in the game!' : 'The Mafia are still in the game!') : 'All the Mafia are out of the game!' }; }
+function SC_vres() {
+  var G = S.G, r = S.vres, al = G.players.filter(function (p) { return p.alive || r.deaths.some(function (d) { return d.id === p.id; }); }), mx = Math.max(1, r.skip), R = R_();
+  Object.keys(r.w).forEach(function (k) { mx = Math.max(mx, r.w[k]); });
+  var h = '<div class="scr">' + hdr('<span class="tag special" style="background:#3d2294">Vote Result</span>') + '<div class="panel"><div class="ttl">Votes</div><div class="col" style="gap:8px">';
+  al.forEach(function (p) { var v = r.w[p.id] || 0; h += '<div><div class="row sm"><span class="sp">' + esc(p.name) + '</span><b>' + v + '</b></div><div class="bar"><i data-w="' + (v / mx * 100) + '"></i></div></div>'; });
+  h += '<div><div class="row sm"><span class="sp mute">Skip</span><b>' + r.skip + '</b></div><div class="bar"><i data-w="' + (r.skip / mx * 100) + '" style="background:#6d4fe0"></i></div></div></div></div><div class="banner" style="font-size:24px">' + esc(r.text) + '</div>';
+  r.deaths.forEach(function (x) { var p = G.players[x.id]; h += '<div class="panel" style="animation:pop .6s 1.2s both"><div class="row"><div class="dimg">' + (R.reveal ? '<img src="' + RB[p.role].av + '">' : '<div class="pa" style="background:#333;font-size:44px">?</div>') + '</div><div><b class="fd" style="font-size:22px">' + esc(p.name) + '</b><div class="sm">' + roleLine(p) + '</div>' + (x.cause === 'love' ? '<div class="sm mute">&#10084;&#65039; Linked by Cupid</div>' : '') + '</div></div></div>'; });
+  var ml = mafiaLeft(G);
+  if (R.showMafia) h += '<div class="panel c mafl ' + (ml.n ? 'bad' : 'good') + '" style="animation:pop .6s 2.2s both"><div style="font-size:36px">' + (ml.n ? '&#128128;' : '&#127881;') + '</div><div class="fd" style="font-size:22px">' + ml.text + '</div></div>';
+  S.post = function () {
+    setTimeout(function () { document.querySelectorAll('.bar i').forEach(function (b) { b.style.width = b.getAttribute('data-w') + '%'; }); }, 80);
+    SND.sfx(r.deaths.length ? 'kill' : 'heal'); if (r.deaths.length) flash('rgba(255,40,60,.3)');
+    SND.say(r.text);
+    if (R.showMafia) setTimeout(function () { SND.sfx(ml.n ? 'warn' : 'level'); SND.say(ml.text); }, 3200);
+  };
+  return h + '<div class="sp"></div><button class="btn big pulse" data-a="vcont">' + (G.over ? 'See result' : 'Go to Night') + '</button></div>';
+}
+function autoFinish() {
+  var G = S.G, n = 0; while (!G.over && n++ < 60) { E.startNight(G); G.players.forEach(function (p) { if (p.alive) { E.botExtra(G, p); var a = E.botNight(G, p); if (a) E.submit(G, p, a); } }); E.resolveNight(G); if (G.over) break; var v = {}; E.alive(G).forEach(function (p) { v[p.id] = E.botVote(G, p); }); E.applyVote(G, v); }
+  go('over');
+}
+function SC_over() {
+  var G = S.G, o = G.over || { winner: 'draw', text: 'Game over', ids: [] }, hw = G.players.some(function (p) { return !p.bot && p.won; });
+  if (!S.counted) {
+    S.counted = true; resetDay(); PF.games++; PF.q.played++; if (G.players.some(function (p) { return p.bot; })) PF.botGames++;
+    var coins = 50 + (hw ? 100 : 0), gems = hw ? 1 : 0, xp = 25 + (hw ? 25 : 0);
+    if (hw) { PF.wins++; PF.q.won++; var w = G.players.filter(function (p) { return !p.bot && p.won; })[0]; if (w.side === 'mafia') PF.winsM++; else if (w.side === 'city') PF.winsC++; }
+    S.rw = { c: coins, g: gems, x: xp }; reward(coins, gems, xp);
+  }
+  S.post = function () { if (hw) { SND.sfx('win'); confetti(90); } else SND.sfx('lose'); SND.say(o.text); };
+  var h = '<div class="scr">' + hdr() + '<div class="banner">' + esc(o.text) + '</div>' + (S.rw ? '<div class="panel c" style="padding:10px"><b>Rewards:</b> &#129689; +' + S.rw.c + (S.rw.g ? ' &nbsp; &#128142; +' + S.rw.g : '') + ' &nbsp; +' + S.rw.x + ' XP</div>' : '') + '<div class="panel"><div class="ttl">Everyone\'s Role</div><div class="col" style="gap:8px">';
+  G.players.forEach(function (p) { var r = RB[p.role]; h += '<div class="dl' + (p.won ? ' win' : '') + '" style="' + (p.alive ? '' : 'opacity:.7') + '"><img src="' + r.av + '"><div class="sp"><b class="fd" style="font-size:18px">' + esc(p.name) + (p.bot ? ' &#129302;' : '') + '</b><div class="sm"><span class="tag ' + r.team + '" style="font-size:11px">' + r.name + '</span>' + (p.side === 'mafia' && r.team !== 'mafia' ? ' <span class="sm mute">joined Mafia</span>' : '') + '</div></div><span style="font-size:26px">' + (p.won ? '&#127942;' : p.alive ? '' : '&#128128;') + '</span></div>'; });
+  return h + '</div></div><button class="btn big green" data-a="again">Play Again</button><button class="btn ghost" data-a="menu2">Main Menu</button></div>';
+}
+Object.assign(SCREENS, { pass: SC_pass, rcard: SC_rcard, nact: SC_nact, xpower: SC_xpower, ires: SC_ires, morning: SC_morning, day: SC_day, vact: SC_vact, vres: SC_vres, over: SC_over });
+function afterAct() { S.si++; nextTurn(); }
+window.GAMEACT = function (a, v, el) {
+  var G = S.G;
+  switch (a) {
+    case 'start': startGame(); break;
+    case 'passgo': go(S.mode === 'reveal' ? 'rcard' : S.mode === 'vote' ? 'vact' : 'nact'); break;
+    case 'flipcard': var c = $('#cd'); if (c && !c.classList.contains('flip')) { c.classList.add('flip'); SND.sfx('flip'); setTimeout(function () { SND.sfx('reveal'); }, 450); $('#rinfo').style.visibility = 'visible'; $('#rcont').style.visibility = 'visible'; $('#rh').textContent = 'This is your secret card'; } break;
+    case 'rcont': var p0 = curP(), sp = E.spec(G, p0); if ((sp && (sp.mode === 'target' || sp.mode === 'two' || sp.mode === 'witch')) || (p0.xp && !p0.xpUsed)) { S.sel = []; go('nact'); } else afterAct(); break;
+    case 'pick': var id = +v, sp2 = E.spec(G, curP()), need = sp2.mode === 'two' ? 2 : 1, i = S.sel.indexOf(id); SND.sfx('tap'); if (i >= 0) S.sel.splice(i, 1); else { if (S.sel.length >= need) S.sel.shift(); S.sel.push(id); } keep(); break;
+    case 'wmode': S.wmode = v === 'back' ? null : v; S.sel = []; keep(); break;
+    case 'confirm': var p = curP(), sp3 = E.spec(G, p), act = { t: S.sel.slice() }; if (sp3.mode === 'witch') act.mode = S.wmode; p.inbox = []; var msg = E.submit(G, p, act); SND.sfx('magic'); if (msg) { S.imsg = msg; go('ires'); } else afterAct(); break;
+    case 'icont': afterAct(); break;
+    case 'sleepgo': curP().inbox = []; afterAct(); break;
+    case 'xpopen': S.xsel = []; go('xpower'); break;
+    case 'xpback': go('nact'); break;
+    case 'xpick': S.xsel = [+v]; SND.sfx('tap'); keep(); break;
+    case 'xpuse': var pp = curP(); S.xmsg = E.useExtra(G, pp, pp.xp, S.xsel.length ? S.xsel[0] : pp.id); SND.sfx('magic'); go('nact'); break;
+    case 'morncont': if (G.over) go('over'); else startDay(); break;
+    case 'startvote': startVote(); break;
+    case 'pick1': S.sel = [+v]; SND.sfx('tap'); keep(); break;
+    case 'vconfirm': S.votes[curP().id] = S.sel[0]; curP().inbox = []; SND.sfx('vote'); afterAct(); break;
+    case 'vskip': S.votes[curP().id] = -1; curP().inbox = []; afterAct(); break;
+    case 'vcont': if (G.over) go('over'); else if (!humans(true).length) autoFinish(); else { setPhase('night'); sweep('\uD83C\uDF19'); SND.sfx('night'); E.startNight(G); S.mode = 'night'; S.seq = humans(true); S.si = 0; nextTurn(); } break;
+    case 'again': startGame(); break;
+    case 'menu2': toMenu(); break;
+  }
+};
+
+boot();</script></body></html>
